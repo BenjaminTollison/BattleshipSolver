@@ -84,7 +84,7 @@ time and ETA. The report goes to stdout and, with `--out`, to a file.
 
 ## Dashboard
 
-*Settings → Experimental strategies* offers every strategy. It defaults to
+*Settings → Strategy* offers every strategy. It defaults to
 **Baseline** and says that no experiment has beaten it. The server's baseline path
 is unchanged. Experimental strategies get the same heat map, and their choice (and
 any refined heat map, for adaptive sampling) is reported in the recommendation.
