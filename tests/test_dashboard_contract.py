@@ -24,6 +24,29 @@ def test_dashboard_persists_state_and_calls_real_api():
     assert 'function runCommands()' in HTML
 
 
+def test_settings_and_saved_games_live_in_their_own_sidebars():
+    def section(tag, marker):
+        start = HTML.index(marker)
+        return HTML[start:HTML.index(f'</{tag}>', start)]
+
+    settings = section('aside', 'id="settings-bar"')
+    opponent = section('aside', 'id="opponent-bar"')
+    game = section('main', '<main')
+    for control in ('samples', 'size', 'parity', 'notouch', 'showpct', 'strategy',
+                    'fleet-edit', 'fleet-apply', 'rerun'):
+        assert f'id="{control}"' in settings
+    for control in ('opponent', 'game-outcome', 'save-game', 'saved-games', 'load-game'):
+        assert f'id="{control}"' in opponent
+    for control in ('board', 'rec-name', 'rec-miss', 'rec-hit', 'cmd', 'fleet'):
+        assert f'id="{control}"' in game
+
+
+def test_dashboard_works_offline():
+    # The Android app has no internet permission.
+    assert 'https://fonts' not in HTML
+    assert '<link' not in HTML and ' src="http' not in HTML
+
+
 def test_dashboard_strategy_selector_defaults_to_baseline():
     import re
     import strategies as S

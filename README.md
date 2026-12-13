@@ -19,7 +19,9 @@ python server.py --port 9000 --no-browser # optional: start without opening a br
 Use the suggested shot, record whether it was a **hit** or **miss**, and mark a
 ship **sunk** when your opponent announces it. The dashboard recomputes the heat
 map after changes and saves the current game in your browser. You can undo with
-`Ctrl+Z` and change the fleet, board size, or no-touch house rule in Settings.
+`Ctrl+Z`. The **Settings** sidebar holds everything that changes the heat map: the
+fleet, board size, no-touch house rule, simulations and strategy. The **Opponent**
+sidebar holds opponent memory and saved games.
 
 ## Android app
 
@@ -66,8 +68,11 @@ individual games. The fast adaptive mode averaged **0.32 s/game** versus
 **0.46 s/game** for the baseline, without a statistically established shot gain.
 
 The dashboard retains the conservative baseline default. Select other strategies
-under **Settings → Experimental strategies**. See [current status](docs/STATUS.md),
+under **Settings → Strategy**. See [current status](docs/STATUS.md),
 [strategy research](docs/STRATEGIES.md), and [recorded results](docs/reports/README.md).
+
+The dashboard uses the Plus Jakarta Sans typeface, under the SIL Open Font License in
+`docs/licenses/PlusJakartaSans-OFL.txt`.
 
 ## Development and testing
 
@@ -94,7 +99,7 @@ changing the sampler or interpreting statistical differences.
 
 ## Opponent memory (experimental)
 
-Enter an opponent name under **Opponent memory and saved games** in the dashboard.
+Open the **Opponent** sidebar in the dashboard and enter an opponent name.
 Choose **Won**, **Lost**, or **Unfinished**, then save the observed board. You can
 reload it later. **Unknown squares in a lost game stay unknown**: the tool never
 fabricates hidden ship positions. Games remain in local `data/games.json` (ignored
