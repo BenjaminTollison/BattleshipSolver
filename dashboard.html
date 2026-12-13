@@ -154,6 +154,26 @@
              color: var(--text-secondary); margin-top: 8px; }
   label.chk { display: flex; gap: 6px; align-items: center; }
   details summary { cursor: pointer; color: var(--text-secondary); }
+
+  /* ---------- phones and touch ---------- */
+  @media (max-width: 600px) {
+    header { padding: 12px 12px 0; }
+    header .sub, #tools > span { display: none; }
+    main { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px 10px 24px; }
+    .card { padding: 12px; }
+    .card + .card { margin-top: 12px; }
+    .board { grid-template-columns: 16px repeat(var(--n), minmax(0, 1fr)); }
+    .cell.hit, .cell.sunk { font-size: 14px; }
+  }
+  @media (hover: none) {
+    kbd { display: none; }
+    button, select { min-height: 42px; }
+    input[type=text], input[type=number] { min-height: 42px; font-size: 16px; min-width: 0; }
+    .edit-row { grid-template-columns: 1fr 70px 42px; }
+    .cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .cell:hover { transform: none; }
+    label.chk { min-height: 36px; }
+  }
 </style>
 </head>
 <body>
@@ -168,7 +188,7 @@
     <div class="card">
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
         <div class="row" id="tools">
-          <span style="color:var(--text-secondary)">Click squares to mark:</span>
+          <span style="color:var(--text-secondary)">Mark squares as:</span>
           <button class="tool active" data-tool="1">○ Miss <kbd>M</kbd></button>
           <button class="tool" data-tool="2">✕ Hit <kbd>H</kbd></button>
           <button class="tool" data-tool="3">■ Sunk <kbd>S</kbd></button>
@@ -292,7 +312,7 @@
       <h2>Opponent memory and saved games</h2>
       <label>Opponent name <input id="opponent" type="text" maxlength="64"
         placeholder="Enter a name to keep histories separate"></label>
-      <div class="note">Saved games stay on this computer. A loss can be saved with
+      <div class="note">Saved games stay on this device. A loss can be saved with
         missing ship positions; unplayed squares remain unknown and are never
         counted as water. The Bayesian policy learns only from observed squares.</div>
       <div class="row" style="margin-top:10px">
@@ -343,6 +363,24 @@ function load() {
   try { const t = JSON.parse(localStorage.getItem("bs-assist")); if (t && t.grid) S = t; } catch (e) {}
 }
 
+// Settings are kept too: a phone closes apps in the background, and silently losing
+// a house rule would change the advice.
+const CHECKS = ["parity", "notouch", "showpct"], SELECTS = ["samples", "strategy"];
+function saveSettings() {
+  const o = {};
+  SELECTS.forEach(id => o[id] = $(id).value);
+  CHECKS.forEach(id => o[id] = $(id).checked);
+  try { localStorage.setItem("bs-settings", JSON.stringify(o)); } catch (e) {}
+}
+function loadSettings() {
+  try {
+    const o = JSON.parse(localStorage.getItem("bs-settings"));
+    if (!o) return;
+    CHECKS.forEach(id => { if (typeof o[id] === "boolean") $(id).checked = o[id]; });
+    SELECTS.forEach(id => { if ([...$(id).options].some(x => x.value === o[id])) $(id).value = o[id]; });
+  } catch (e) {}
+}
+
 // -------- state changes --------
 function snapshot() { history.push(JSON.stringify(S)); if (history.length > 300) history.shift(); }
 function setCell(i, st, source) {
@@ -356,13 +394,35 @@ function setCell(i, st, source) {
 function changed() { save(); renderBoard(); renderFleet(); renderHistory(); analyze(); }
 
 // -------- API --------
+// Inside the Android app the solver is called directly; there is no web server.
+const nativeCalls = {};
+let nativeId = 0;
+window.solverReply = (id, text) => {
+  const done = nativeCalls[id]; delete nativeCalls[id];
+  if (done) done(JSON.parse(text));
+};
+async function callNative(path, body) {
+  const reply = await new Promise(done => {
+    const id = ++nativeId;
+    nativeCalls[id] = done;
+    window.AndroidSolver.call(id, path, body === undefined ? "" : JSON.stringify(body));
+  });
+  if (!reply.ok) throw new Error(reply.data.error);
+  return reply.data;
+}
 async function api(path, extra) {
   const body = { size: S.size, grid: S.grid, fleet: S.fleet, sunk: S.sunk,
                  no_touch: $("notouch").checked, parity: $("parity").checked,
                  samples: +$("samples").value, strategy: $("strategy").value,
                  opponent: $("opponent").value.trim(), session_id: S.session_id, ...extra };
-  const r = await fetch(path, { method: "POST", headers: {"Content-Type":"application/json"},
-                                body: JSON.stringify(body) });
+  return send(path, body);
+}
+// POSTs `body` as JSON, or GETs when there is none.
+async function send(path, body) {
+  if (window.AndroidSolver) return callNative(path, body);
+  const r = await fetch(path, body === undefined ? { cache: "no-store" } :
+                        { method: "POST", headers: {"Content-Type":"application/json"},
+                          body: JSON.stringify(body) });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
@@ -444,7 +504,9 @@ function renderBoard() {
 }
 function div(cls, txt) { const d = document.createElement("div"); d.className = cls; d.textContent = txt; return d; }
 
+const TOUCH = window.matchMedia && matchMedia("(hover: none)").matches;
 function showTip(ev, i) {
+  if (TOUCH) return;                    // a tap would leave the tooltip stuck on screen
   const t = $("tip"), st = S.grid[i];
   let html = `<b>${name(i)}</b><br>`;
   if (st) html += ["", "Miss", "Hit (ship not yet sunk)", "Part of a sunk ship"][st];
@@ -477,6 +539,9 @@ function renderRec() {
   });
   result.warnings.forEach(t => { const d = div("warn", t); w.appendChild(d); });
   $("rec-miss").disabled = $("rec-hit").disabled = rec.best == null;
+  const shot = rec.best_name || "Best shot";
+  $("rec-miss").textContent = `${shot} was a MISS`;
+  $("rec-hit").textContent = `${shot} was a HIT`;
 }
 
 function remainingCount(nm) { // how many ships with this name are still afloat
@@ -599,8 +664,8 @@ document.addEventListener("keydown", e => {
   const k = {m:1, h:2, s:3, c:0}[e.key.toLowerCase()];
   if (k !== undefined) selectTool(k);
 });
-["samples", "parity", "notouch", "strategy"].forEach(id => $(id).onchange = analyze);
-$("showpct").onchange = renderBoard;
+["samples", "parity", "notouch", "strategy"].forEach(id => $(id).onchange = () => { saveSettings(); analyze(); });
+$("showpct").onchange = () => { saveSettings(); renderBoard(); };
 $("rerun").onclick = analyze;
 $("newgame").onclick = () => {
   snapshot(); const fleet = S.fleet; S = freshState(+$("size").value); S.fleet = fleet;
@@ -612,9 +677,7 @@ $("size").onchange = $("newgame").onclick;
 async function refreshGames() {
   const select = $("saved-games");
   const wanted = select.value;
-  const response = await fetch("/api/games", {cache: "no-store"});
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || response.statusText);
+  const data = await send("/api/games");
   const current = $("opponent").value.trim();
   select.replaceChildren();
   const filtered = (data.games || []).filter(g => !current || g.opponent === current);
@@ -649,9 +712,7 @@ $("load-game").onclick = async () => {
   if (!id) { $("games-msg").textContent = "Choose a saved game."; return; }
   if (!confirm("Replace the current board with this saved observation?")) return;
   try {
-    const response = await fetch("/api/games/" + encodeURIComponent(id));
-    const game = await response.json();
-    if (!response.ok) throw new Error(game.error || response.statusText);
+    const game = await send("/api/games/" + encodeURIComponent(id));
     snapshot();
     S = freshState(game.size);
     S.grid = [...game.grid]; S.fleet = game.fleet.map(x => [...x]);
@@ -660,6 +721,7 @@ $("load-game").onclick = async () => {
     $("size").value = String(game.size);
     $("notouch").checked = !!game.no_touch;
     $("opponent").value = game.opponent;
+    saveSettings();
     editFleet = null;
     changed();
     $("games-msg").textContent = `Loaded: ${game.unknown} squares still unknown.`;
@@ -669,6 +731,7 @@ try { $("opponent").value = localStorage.getItem("bs-opponent") || ""; } catch (
 refreshGames().catch(e => $("games-msg").textContent = e.message);
 
 load();
+loadSettings();
 if (!S.session_id) S.session_id = freshState(S.size).session_id;
 $("size").value = S.size;
 changed();

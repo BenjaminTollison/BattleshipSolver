@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Battleship Solver</string>
+    <color name="icon_background">#0d366b</color>
+</resources>

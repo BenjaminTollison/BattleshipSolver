@@ -1,0 +1,9 @@
+<!-- A ship's hull under a target ring, inside the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#f07a45" android:strokeWidth="4"
+        android:pathData="M54,33 m-9,0 a9,9 0,1 1,18 0 a9,9 0,1 1,-18 0 M54,20 v8 M54,38 v8 M41,33 h8 M59,33 h8" />
+    <path android:fillColor="#ffffff"
+        android:pathData="M44,50 h20 v8 h12 v7 h-44 v-7 h12 z M27,68 h54 l-8,14 h-38 z" />
+</vector>
