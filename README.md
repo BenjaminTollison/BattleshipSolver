@@ -21,6 +21,17 @@ ship **sunk** when your opponent announces it. The dashboard recomputes the heat
 map after changes and saves the current game in your browser. You can undo with
 `Ctrl+Z` and change the fleet, board size, or no-touch house rule in Settings.
 
+## Android app
+
+The same solver and dashboard, running offline on an Android phone (Android 7 or
+newer, 64-bit). It asks for no permissions.
+
+Download the `.apk` from the
+[Releases](https://github.com/BenjaminTollison/BattleshipSolver/releases) page on
+your phone and open it. Android will ask you to allow installs from your browser
+or file manager the first time. To build it yourself, see
+[`android/README.md`](android/README.md).
+
 ## What it models
 
 - Standard 10 × 10 board and five ships (lengths **5, 4, 3, 3, 2**), with
@@ -106,6 +117,7 @@ python benchmarks/benchmark_opponent_learning.py --games 100 --history-games 20 
 | `opponent_learning.py`, `game_history.py` | Bayesian placement prior and local game archive |
 | `benchmarks/benchmark_opponent_learning.py` | Paired uniform/adversarial opponent-learning test |
 | `server.py`, `dashboard.html` | Local API and interactive dashboard |
+| `android/` | Android app that bundles the solver and dashboard |
 | `tests/`, `test_engine.py` | Regression and statistical tests |
 | `benchmarks/` | Sampling and paired self-play runners; adversarial placement search |
 | `adversary.py` | Adversarial placement rulesets (see [docs/ADVERSARY.md](docs/ADVERSARY.md)) |
