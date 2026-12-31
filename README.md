@@ -49,6 +49,49 @@ The model assumes possible ship arrangements are initially equally likely. It
 cannot guarantee a win in a fixed number of shots, and a real opponent may not
 place ships randomly.
 
+## Python and Blood run times
+
+> [!IMPORTANT]
+> The Blood engine is **only available in the pre-release (beta) version**, `v1.3.0-beta.1`, on the
+> [Releases](https://github.com/BenjaminTollison/BattleshipSolver/releases) page. The latest stable release, v1.2.0, uses Python.
+
+The beta can calculate the heat map with an engine written in
+[Blood](https://github.com/anomalyco/blood), an early pre-alpha language, and compiled to WebAssembly.
+This graph compares how long each engine takes to run **1,000,000 simulations** and recommend a move.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/blood_vs_python_dark.svg">
+  <img src="docs/images/blood_vs_python_light.svg" width="760" alt="Bar chart of median seconds for 1,000,000 simulations and the recommended move. Empty board: Python 37.8, Blood 1.95. Midgame hunting: Python 16.0, Blood 0.78. One open hit: Python 34.6, Blood 1.81. Two open hits: Python 31.0, Blood 1.48.">
+</picture>
+
+| Board | Python 3.14 | Blood (beta only) | Python time ÷ Blood time |
+|---|---:|---:|---:|
+| Empty board | 37.8 s (37.1–37.9) | 1.95 s (1.88–2.24) | 19 |
+| Midgame, hunting | 16.0 s (15.5–16.3) | 0.78 s (0.74–0.94) | 21 |
+| One open hit | 34.6 s (34.5–35.4) | 1.81 s (1.76–2.22) | 19 |
+| Two open hits | 31.0 s (30.8–31.0) | 1.48 s (1.47–1.78) | 21 |
+
+Medians, with the fastest and slowest run in brackets: 3 runs for Python, 15 for Blood.
+
+**These aren't the times you'll see in the app.** It runs 20,000 simulations by default, which is much
+quicker with either engine, and it has an 8-second sampling budget. The benchmark raised that budget
+for both engines so that every run finished all 1,000,000 simulations. Both used the same sampling method
+(weighted) on the same boards, after a warm-up. Blood's time also includes reading the request and
+writing the reply.
+
+Measured on 30 December 2026 on an Intel Core i3-1315U laptop running Linux, one thread each: Python
+3.14.10, and Blood 0.0.28 as WebAssembly in Chromium 159. Other machines and phones will differ. To repeat
+it, get the beta's source code, then run each board and draw the graph:
+
+```bash
+python benchmarks/benchmark_blood.py run empty      # then midgame, one_hit and two_hits
+python benchmarks/benchmark_blood.py chart
+```
+
+The beta's source has the [script](https://github.com/BenjaminTollison/BattleshipSolver/blob/v1.3.0-beta.1/benchmarks/benchmark_blood.py),
+the [raw results](https://github.com/BenjaminTollison/BattleshipSolver/blob/v1.3.0-beta.1/benchmarks/results/blood_vs_python.json)
+and the [engine](https://github.com/BenjaminTollison/BattleshipSolver/tree/v1.3.0-beta.1/blood).
+
 ## Current strategy status
 
 The benchmark is **shots needed to sink the entire fleet** (lower is better).
