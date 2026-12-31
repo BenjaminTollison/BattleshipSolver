@@ -1,0 +1,156 @@
+namespace solver
+
+priv fn small(size: u64, hits: Vec<u64>, misses: Vec<u64>, lengths: Vec<u64>, no_touch: bool) -> Board fails { Refused } {
+    let grid: Vec<u8> = Vec.filled(size * size, UNKNOWN)
+    for i in hits {
+        grid[i] = HIT
+    }
+    for i in misses {
+        grid[i] = MISS
+    }
+    let fleet: Vec<Ship> = []
+    for i in 0..lengths.len() {
+        fleet.push(Ship { name: "S$i", length: lengths[i] })
+    }
+    Board.new(size, move grid, move fleet, [], no_touch)?
+}
+
+/// Every combination of placements, checked one by one: shares no search code with `enumerate`.
+priv fn brute_force<M: Mask + Copy + Storable>(p: Prep<M>, slot: u64, occupied: M, denied: M, mut counts: Vec<u64>) -> u64 {
+    if slot == p.ships.len() {
+        if !p.hits.minus(occupied).is_empty() {
+            return 0
+        }
+        tally(mut counts, occupied, 1)
+        return 1
+    }
+    let total: u64 = 0
+    let at = p.pool_of[slot]
+    for k in 0..p.pools[at].covers.len() {
+        let cover = p.pools[at].covers[k]
+        if !cover.overlaps(denied) {
+            let more = occupied.clone()
+            let deny = denied.clone()
+            more.add_all(cover)
+            deny.add_all(p.pools[at].denies[k])
+            total += brute_force(p, slot + 1, more, deny, mut counts)
+        }
+    }
+    total
+}
+
+priv fn assert_enumerates<M: Mask + Copy + Storable>(b: Board, layouts: u64) {
+    let p: Prep<M> = prepare(b)
+    let counts: Vec<u64> = Vec.filled(p.squares, 0)
+    let total = brute_force(p, 0, Mask.empty<M>(), Mask.empty<M>(), mut counts)
+    let found = enumerate(p, 1_000_000)
+    assert found.is_some()
+    if found is .Some(d) {
+        assert d.kept == total && total == layouts
+        assert d.counts.view_of().eq(counts.view_of())
+    }
+}
+
+test "enumeration equals brute force, in both mask widths" {
+    let boards: Vec<(Board, u64)> = [
+        (small(3, [], [], [3, 2], false)?, 36),
+        (small(4, [0, 15], [], [2], false)?, 0),
+        (small(1, [], [], [1], false)?, 1),
+    ]
+    for row in boards {
+        assert_enumerates<Narrow>(row.0, row.1)
+        assert_enumerates<Wide>(row.0, row.1)
+    }
+}
+
+test "masks hold the last square of the widest board" {
+    let m = Mask.empty<Wide>()
+    m.add_square(675)
+    m.add_square(64)
+    assert count_squares(m) == 2 && first_square(m) == 64
+    let only = Mask.empty<Wide>()
+    only.add_square(64)
+    assert m.overlaps(only) && first_square(m.minus(only)) == 675
+    let n = Mask.empty<Narrow>()
+    n.add_square(127)
+    n.add_square(63)
+    assert count_squares(n) == 2 && first_square(n) == 63
+}
+
+test "a 26x26 board has every placement" {
+    let b = small(26, [], [], [26, 1], false)?
+    let p: Prep<Wide> = prepare(b)
+    assert p.pools[0].covers.len() == 52 && p.pools[1].covers.len() == 676
+    assert p.fits[675] == 3
+}
+
+test "pick is uniform and in range" (seed: u64) {
+    let rng = std.rand.seeded(seed)
+    let seen: Vec<u64> = Vec.filled(7, 0)
+    for _ in 0..70000 {
+        seen[pick(mut rng, 7)] += 1
+    }
+    for n in seen {
+        assert n > 9500 && n < 10500
+    }
+    assert pick(mut rng, 1) == 0
+}
+
+test "samplers agree with enumeration" {
+    let b = small(5, [12, 13], [4, 20], [3, 3, 2], false)?
+    provide { Timer.Still } {
+        let truth = simulate(b, 200, .Exact, 1, 1000.0)?
+        for method in [Method.Rejection, Method.Weighted] {
+            let sim = simulate(b, 20000, method, 5, 1000.0)?
+            assert sim.samples == 20000
+            for i in 0..25 {
+                assert (sim.probs[i] - truth.probs[i]).abs() < 4.5 * 0.5 / sim.ess.sqrt()
+            }
+            assert (sim.total_layouts / truth.total_layouts - 1.0).abs() < 0.05
+        }
+    }
+}
+
+test "the same seed gives the same answer" {
+    let b = small(10, [], [], [5, 4, 3, 3, 2], false)?
+    provide { Timer.Still } {
+        let x = simulate(b, 2000, .Auto, 9, 1000.0)?
+        let y = simulate(b, 2000, .Auto, 9, 1000.0)?
+        assert x.method is .Rejection && x.samples == 2000
+        assert x.probs.view_of().eq(y.probs.view_of())
+    }
+}
+
+test "enumeration by name reports a board that's too big" {
+    let b = small(10, [], [], [5, 4, 3, 3, 2], false)?
+    provide { Timer.Still } {
+        assert (try simulate(b, 200, .Exact, 1, 1000.0)).is_err()
+    }
+}
+
+test "sinking converts a lone line and leaves a crossing alone" {
+    let line = small(4, [0, 1], [], [2], false)?
+    assert auto_sink(mut line, "S0", .Some(1))?.view_of().eq([0, 1])
+    assert line.grid[0] == SUNK && line.sunk.len() == 1
+    let crossing = small(4, [0, 1, 4], [], [2], false)?
+    assert auto_sink(mut crossing, "S0", .Some(0))?.is_empty()
+    assert crossing.grid[0] == HIT
+    assert (try auto_sink(mut crossing, "S0", .Some(0))).is_err()
+}
+
+test "hostile requests are refused, not trapped" {
+    let bodies: Vec<str> = [
+        "", "{", "[]", "null", "{\"size\":-1}", "{\"size\":1e99}", "{\"size\":18446744073709551615}",
+        "{\"size\":2,\"grid\":[0,0,0,-1]}", "{\"samples\":\"many\"}", "{\"fleet\":[[1,2]]}",
+        "{\"fleet\":[[\"A\",18446744073709551615]]}", "{\"seed\":-4}", "{\"method\":\"sequential\"}",
+        "{\"strategy\":\"bayesian\"}", "{\"no_touch\":7}",
+    ]
+    let refused = "{\"ok\":false"
+    provide { Timer.Still } {
+        for body in bodies {
+            assert analyze(body, 500, 1000.0).to_str()?.starts_with(refused)
+            assert sink(body).to_str()?.starts_with(refused)
+        }
+        assert analyze("{\"samples\":-9223372036854775808}", 500, 1000.0).to_str()?.starts_with("{\"ok\":true")
+    }
+}

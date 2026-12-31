@@ -66,3 +66,14 @@ def test_dashboard_uses_the_bridge_when_present():
     assert 'window.AndroidSolver.call(id, path' in html
     assert 'window.solverReply' in html
     assert html.count('fetch(') == 1          # everything else must go through send()
+
+
+def test_only_the_beta_app_gets_the_blood_engine():
+    gradle = (ROOT / 'android/app/build.gradle.kts').read_text(encoding='utf-8')
+    html = (ROOT / 'dashboard.html').read_text(encoding='utf-8')
+    prefix = re.search(r'line.startsWith\("([^"]+)"\)', gradle).group(1)
+    lines = [line for line in html.splitlines() if line.startswith(prefix)]
+    assert len(lines) == 1 and len(lines[0]) > 100_000 and lines[0].endswith('";')
+    assert 'sourceSets.getByName("beta").assets.directories.add(betaAssets' in gradle
+    for stable in ('debug', 'release'):
+        assert f'sourceSets.getByName("{stable}").assets.directories.add(stableAssets' in gradle

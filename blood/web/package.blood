@@ -1,0 +1,9 @@
+Package {
+    name: "web"
+    caps: []
+    deps: [Dep { name: "solver" }]
+    ffi: Ffi {
+        symbols: ["now_ms", "solver_analyze", "solver_analyze_limits", "solver_sink"]
+        common: Link { ld_flags: ["--allow-undefined"] }
+    }
+}

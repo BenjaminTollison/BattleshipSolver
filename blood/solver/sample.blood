@@ -1,0 +1,533 @@
+namespace solver
+
+// How many layouts to draw, and by which method, exactly as engine.py's method "auto" decides.
+pub const PILOT_PROPOSALS: u64 = 4000
+pub const REJECTION_PROPOSALS: u64 = 400_000
+pub const EXACT_NODE_CAP: u64 = 150_000
+
+/// The clock that enforces the time limit.
+pub service Timer {
+    fn now_ms() -> f64
+}
+
+/// A clock that never moves, so a test's result doesn't depend on the machine's speed.
+pub layer Timer.Still: Timer {
+    fn now_ms() -> f64 { 0.0 }
+}
+
+/// The legal placements of one ship length on this board.
+pub struct Pool<M> {
+    length: u64
+    /// The squares each placement covers.
+    covers: Vec<M>
+    /// The squares it denies to every other ship: its own, plus its neighbours under no-touch.
+    denies: Vec<M>
+    /// Placements through square s: `through[starts[s]..starts[s + 1]]`.
+    starts: Vec<u64>
+    through: Vec<u32>
+}
+
+/// The board, reduced to what the samplers need.
+pub struct Prep<M> {
+    squares: u64
+    /// Lengths of the ships afloat, longest first.
+    ships: Vec<u64>
+    /// Each ship's entry in `pools`.
+    pool_of: Vec<u64>
+    pools: Vec<Pool<M>>
+    hits: M
+    /// Legal single-ship placements through each square.
+    fits: Vec<u64>
+}
+
+@derive(Copy, Eq)
+pub enum Method {
+    Auto
+    Rejection
+    Exact
+    Weighted
+}
+
+pub fn Method.label(m: Method) -> str {
+    match m {
+        .Auto => "auto"
+        .Rejection => "rejection"
+        .Exact => "exact"
+        .Weighted => "weighted"
+    }
+}
+
+/// engine.py's SimResult, without the fields the server doesn't send.
+pub struct Sim {
+    probs: Vec<f64>
+    fits: Vec<u64>
+    samples: u64
+    attempts: u64
+    consistent: bool
+    method: Method
+    ess: f64
+    exact: bool
+    proven: bool
+    total_layouts: f64
+}
+
+/// Exact enumeration was asked for by name and the search passed its node cap.
+pub struct TooManyLayouts {}
+
+/// A number in `0..n`, each equally likely (Lemire's method). `n` must be 1 to 2^32 - 1.
+@inline
+pub fn pick(mut rng: std.rand.Rng, n: u64) -> u64 {
+    let product = (rng.next() >> 32) * n
+    if (product & 0xffff_ffff) < n {
+        let skip = (0x1_0000_0000 - n) % n
+        while (product & 0xffff_ffff) < skip {
+            product = (rng.next() >> 32) * n
+        }
+    }
+    product >> 32
+}
+
+/// Adds the squares around `square`, and itself.
+priv fn add_neighbours<M: Mask + Copy>(mut m: M, square: u64, size: u64) {
+    let r = square / size
+    let c = square % size
+    let top = if r == 0 { 0 } else { r - 1 }
+    let left = if c == 0 { 0 } else { c - 1 }
+    for rr in top..std.num.min(r + 2, size) {
+        for cc in left..std.num.min(c + 2, size) {
+            m.add_square(rr * size + cc)
+        }
+    }
+}
+
+priv fn make_pool<M: Mask + Copy + Storable>(length: u64, size: u64, blocked: M, no_touch: bool) -> Pool<M> {
+    let covers: Vec<M> = []
+    let denies: Vec<M> = []
+    let per_square: Vec<u64> = Vec.filled(size * size + 1, 0)
+    for r in 0..size {
+        for c in 0..size {
+            for turn in 0u64..2 {
+                let down = turn == 1
+                if (down && length == 1) || (if down { r } else { c }) + length > size {
+                    continue
+                }
+                let step = if down { size } else { 1 }
+                let cover = Mask.empty<M>()
+                let deny = Mask.empty<M>()
+                for k in 0..length {
+                    let square = r * size + c + k * step
+                    cover.add_square(square)
+                    if no_touch {
+                        add_neighbours(mut deny, square, size)
+                    } else {
+                        deny.add_square(square)
+                    }
+                }
+                if cover.overlaps(blocked) {
+                    continue
+                }
+                covers.push(cover)
+                denies.push(deny)
+                tally(mut per_square, cover, 1)
+            }
+        }
+    }
+    // Lay the per-square lists end to end, each in placement order.
+    let starts: Vec<u64> = Vec.with_capacity(size * size + 1)
+    let total: u64 = 0
+    for n in per_square {
+        starts.push(total)
+        total += n
+    }
+    let fill = starts.clone()
+    let through: Vec<u32> = Vec.filled(total, 0)
+    for p in 0..covers.len() {
+        for i in 0..Mask.limbs<M>() {
+            let w = covers[p].limb(i)
+            while w != 0 {
+                let square = i * 64 + w.trailing_zeros()
+                through[fill[square]] = p.to_u32()
+                fill[square] += 1
+                w &= w - 1
+            }
+        }
+    }
+    Pool { length, covers, denies, starts, through }
+}
+
+pub fn prepare<M: Mask + Copy + Storable>(b: Board) -> Prep<M> {
+    let squares = b.size * b.size
+    let blocked = Mask.empty<M>()
+    let hits = Mask.empty<M>()
+    for i in 0..squares {
+        let state = b.grid[i]
+        if state == HIT {
+            hits.add_square(i)
+        } else if state == MISS {
+            blocked.add_square(i)
+        } else if state == SUNK {
+            blocked.add_square(i)
+            // A hit next to a sunk ship breaks the no-touch rule, so hits get no exemption.
+            if b.no_touch {
+                add_neighbours(mut blocked, i, b.size)
+            }
+        }
+    }
+    let ships = b.lengths_afloat()
+    ships.sort_by { x, y => y.cmp(x) }
+    let pools: Vec<Pool<M>> = []
+    let pool_of: Vec<u64> = []
+    let fits: Vec<u64> = Vec.filled(squares, 0)
+    for length in ships {
+        // Sorted, so equal lengths are neighbours and share a pool.
+        if pools.is_empty() || pools[pools.len() - 1].length != length {
+            pools.push(make_pool(length, b.size, blocked, b.no_touch))
+        }
+        let at = pools.len() - 1
+        pool_of.push(at)
+        for i in 0..squares {
+            fits[i] += pools[at].starts[i + 1] - pools[at].starts[i]
+        }
+    }
+    Prep { squares, ships, pool_of, pools, hits, fits }
+}
+
+/// Layouts drawn by rejection so far; a run can be resumed.
+pub struct Draws {
+    counts: Vec<u64>
+    kept: u64
+    tried: u64
+}
+
+/// Exact, independent draws: place every ship at random and keep the fleet only if it's legal.
+pub fn reject<M: Mask + Copy + Storable>(p: Prep<M>, wanted: u64, most: u64, deadline: f64, mut rng: std.rand.Rng, mut d: Draws) needs { Timer } {
+    let n = p.ships.len()
+    for pool in p.pools {
+        if pool.covers.is_empty() {
+            return
+        }
+    }
+    while d.kept < wanted && d.tried < most {
+        d.tried += 1
+        if d.tried % 4096 == 0 && Timer.now_ms() > deadline {
+            return
+        }
+        let occupied = Mask.empty<M>()
+        let denied = Mask.empty<M>()
+        let slot: u64 = 0
+        while slot < n {
+            let at = p.pool_of[slot]
+            let k = pick(mut rng, p.pools[at].covers.len())
+            let cover = p.pools[at].covers[k]
+            if cover.overlaps(denied) {
+                break
+            }
+            occupied.add_all(cover)
+            denied.add_all(p.pools[at].denies[k])
+            slot += 1
+        }
+        if slot == n && p.hits.minus(occupied).is_empty() {
+            d.kept += 1
+            tally(mut d.counts, occupied, 1)
+        }
+    }
+}
+
+/// One legal next step: put ship `slot` at placement `at` of its pool.
+@derive(Copy)
+pub struct Step {
+    slot: u32
+    at: u32
+}
+
+/// Appends every legal next step to `out`. While an open hit is uncovered, a step is any ship
+/// through the lowest such hit, unless the ships left over couldn't cover the other hits. After
+/// that it's the first unplaced ship anywhere legal. So each layout has exactly one build order.
+pub fn next_steps<M: Mask + Copy + Storable>(p: Prep<M>, unplaced: [u32], occupied: M, denied: M, mut out: Vec<Step>) {
+    let open = p.hits.minus(occupied)
+    if open.is_empty() {
+        let slot = unplaced[0]
+        let at = p.pool_of[slot.to_u64()]
+        for k in 0..p.pools[at].covers.len() {
+            if !p.pools[at].covers[k].overlaps(denied) {
+                out.push(Step { slot, at: k.to_u32() })
+            }
+        }
+        return
+    }
+    let hit = first_square(open)
+    let room: u64 = 0
+    for slot in unplaced {
+        room += p.ships[slot.to_u64()]
+    }
+    for slot in unplaced {
+        let rest = room - p.ships[slot.to_u64()]
+        let at = p.pool_of[slot.to_u64()]
+        for j in p.pools[at].starts[hit]..p.pools[at].starts[hit + 1] {
+            let k = p.pools[at].through[j]
+            let cover = p.pools[at].covers[k.to_u64()]
+            if !cover.overlaps(denied) && count_squares(open.minus(cover)) <= rest {
+                out.push(Step { slot, at: k })
+            }
+        }
+    }
+}
+
+pub struct Weighed {
+    counts: Vec<f64>
+    kept: u64
+    tried: u64
+    sum: f64
+    sum_of_squares: f64
+}
+
+/// Sequential importance sampling: build each layout step by step and weight it by the number of
+/// choices there were, which makes the weighted tallies unbiased (Knuth's estimator).
+pub fn weigh<M: Mask + Copy + Storable>(p: Prep<M>, wanted: u64, most: u64, deadline: f64, mut rng: std.rand.Rng) -> Weighed needs { Timer } {
+    let d = Weighed { counts: Vec.filled(p.squares, 0.0), kept: 0, tried: 0, sum: 0.0, sum_of_squares: 0.0 }
+    let steps: Vec<Step> = []
+    let unplaced: Vec<u32> = []
+    while d.kept < wanted && d.tried < most {
+        d.tried += 1
+        if d.tried % 1024 == 0 && Timer.now_ms() > deadline {
+            break
+        }
+        unplaced.clear()
+        for slot in 0..p.ships.len() {
+            unplaced.push(slot.to_u32())
+        }
+        let occupied = Mask.empty<M>()
+        let denied = Mask.empty<M>()
+        let weight: f64 = 1.0
+        while !unplaced.is_empty() {
+            steps.clear()
+            next_steps(p, unplaced, occupied, denied, mut steps)
+            if steps.is_empty() {
+                weight = 0.0
+                break
+            }
+            weight *= steps.len().to_f64()
+            let step = steps[pick(mut rng, steps.len())]
+            unplaced.retain { s => s != step.slot }
+            let at = p.pool_of[step.slot.to_u64()]
+            occupied.add_all(p.pools[at].covers[step.at.to_u64()])
+            denied.add_all(p.pools[at].denies[step.at.to_u64()])
+        }
+        if weight == 0.0 || !p.hits.minus(occupied).is_empty() {
+            continue
+        }
+        d.kept += 1
+        d.sum += weight
+        d.sum_of_squares += weight * weight
+        tally_weight(mut d.counts, occupied, weight)
+    }
+    d
+}
+
+/// A half-built layout whose next steps are still being tried.
+@derive(Copy)
+priv struct Frame<M> {
+    occupied: M
+    denied: M
+    /// Its ships still to place: `unplaced[ships_from..ships_to]`.
+    ships_from: u64
+    ships_to: u64
+    /// Its untried steps: `steps[next..steps_to]`.
+    steps_from: u64
+    next: u64
+    steps_to: u64
+}
+
+/// Counts every legal layout by depth-first search. `.None` once the search passes `cap` nodes.
+/// The search keeps its own stack, so a long fleet can't overflow WebAssembly's.
+pub fn enumerate<M: Mask + Copy + Storable>(p: Prep<M>, cap: u64) -> Option<Draws> {
+    let counts: Vec<u64> = Vec.filled(p.squares, 0)
+    let total: u64 = 0
+    let nodes: u64 = 0
+    let frames: Vec<Frame<M>> = []
+    let steps: Vec<Step> = []
+    let unplaced: Vec<u32> = []
+    for slot in 0..p.ships.len() {
+        unplaced.push(slot.to_u32())
+    }
+    // The node being entered.
+    let occupied = Mask.empty<M>()
+    let denied = Mask.empty<M>()
+    let ships_from: u64 = 0
+    let entering = !p.ships.is_empty()
+    while entering || !frames.is_empty() {
+        if entering {
+            entering = false
+            nodes += 1
+            if nodes > cap {
+                return .None
+            }
+            let ships_to = unplaced.len()
+            let steps_from = steps.len()
+            next_steps(p, unplaced.view_of()[ships_from..ships_to], occupied, denied, mut steps)
+            if ships_to - ships_from > 1 {
+                frames.push(Frame { occupied: occupied.clone(), denied: denied.clone(), ships_from, ships_to, steps_from, next: steps_from, steps_to: steps.len() })
+                continue
+            }
+            // The last ship: each step that covers every hit is a finished layout.
+            let open = p.hits.minus(occupied)
+            let finished: u64 = 0
+            for i in steps_from..steps.len() {
+                let step = steps[i]
+                let cover = p.pools[p.pool_of[step.slot.to_u64()]].covers[step.at.to_u64()]
+                if open.minus(cover).is_empty() {
+                    finished += 1
+                    tally(mut counts, cover, 1)
+                }
+            }
+            if finished > 0 {
+                tally(mut counts, occupied, finished)
+            }
+            total += finished
+            nodes += finished
+            steps.truncate(steps_from)
+            unplaced.truncate(ships_from)
+            continue
+        }
+        let top = frames.len() - 1
+        let f = frames[top].clone()
+        if f.next == f.steps_to {
+            steps.truncate(f.steps_from)
+            unplaced.truncate(f.ships_from)
+            frames.truncate(top)
+            continue
+        }
+        frames[top].next += 1
+        let step = steps[f.next]
+        ships_from = f.ships_to
+        for i in f.ships_from..f.ships_to {
+            let slot = unplaced[i]
+            if slot != step.slot {
+                unplaced.push(slot)
+            }
+        }
+        let at = p.pool_of[step.slot.to_u64()]
+        occupied = f.occupied.clone()
+        denied = f.denied.clone()
+        occupied.add_all(p.pools[at].covers[step.at.to_u64()])
+        denied.add_all(p.pools[at].denies[step.at.to_u64()])
+        entering = true
+    }
+    .Some(Draws { counts, kept: total, tried: nodes })
+}
+
+/// Tallies to probabilities; squares already played show 0.
+priv fn shares(b: Board, counts: Vec<f64>, total: f64) -> Vec<f64> {
+    let out: Vec<f64> = Vec.filled(counts.len(), 0.0)
+    if total > 0.0 {
+        for i in 0..counts.len() {
+            if b.grid[i] == UNKNOWN {
+                out[i] = counts[i] / total
+            }
+        }
+    }
+    out
+}
+
+priv fn from_draws<M: Mask + Copy + Storable>(b: Board, p: Prep<M>, d: Draws, method: Method) -> Sim {
+    let exact = method is .Exact
+    let layouts = d.kept.to_f64()
+    if !exact {
+        // Unbiased layout count: the acceptance rate times the size of the proposal space.
+        let space: f64 = 1.0
+        for at in p.pool_of {
+            space *= p.pools[at].covers.len().to_f64()
+        }
+        layouts = if d.tried == 0 { 0.0 } else { d.kept.to_f64() / d.tried.to_f64() * space }
+    }
+    let counts: Vec<f64> = Vec.with_capacity(d.counts.len())
+    for n in d.counts {
+        counts.push(n.to_f64())
+    }
+    Sim {
+        probs: shares(b, counts, d.kept.to_f64())
+        fits: p.fits.clone()
+        samples: d.kept
+        attempts: d.tried
+        consistent: d.kept > 0
+        method
+        ess: d.kept.to_f64()
+        exact
+        proven: exact
+        total_layouts: layouts
+    }
+}
+
+priv fn from_weights<M: Mask + Copy + Storable>(b: Board, p: Prep<M>, d: Weighed) -> Sim {
+    Sim {
+        probs: shares(b, d.counts, d.sum)
+        fits: p.fits.clone()
+        samples: d.kept
+        attempts: d.tried
+        consistent: d.kept > 0
+        method: .Weighted
+        ess: if d.sum_of_squares > 0.0 { d.sum * d.sum / d.sum_of_squares } else { 0.0 }
+        exact: false
+        proven: false
+        total_layouts: if d.tried == 0 { 0.0 } else { d.sum / d.tried.to_f64() }
+    }
+}
+
+priv fn simulate_with<M: Mask + Copy + Storable>(b: Board, wanted: u64, method: Method, deadline: f64, mut rng: std.rand.Rng) -> Sim needs { Timer } fails { TooManyLayouts } {
+    let p: Prep<M> = prepare(b)
+    if p.ships.is_empty() {
+        // Nothing left to place: fine unless an open hit is unexplained.
+        let fine = p.hits.is_empty()
+        return Sim {
+            probs: Vec.filled(p.squares, 0.0)
+            fits: p.fits.clone()
+            samples: 0
+            attempts: 0
+            consistent: fine
+            method
+            ess: 0.0
+            exact: true
+            proven: true
+            total_layouts: if fine { 1.0 } else { 0.0 }
+        }
+    }
+    let d = Draws { counts: Vec.filled(p.squares, 0), kept: 0, tried: 0 }
+    if method is .Rejection {
+        reject(p, wanted, wanted * 2000, deadline, mut rng, mut d)
+        return from_draws(b, p, d, .Rejection)
+    }
+    if method is .Auto {
+        // A short pilot shows how often random fleets are legal.
+        reject(p, wanted, std.num.min(PILOT_PROPOSALS, wanted * 50), deadline, mut rng, mut d)
+        if d.kept > 0 && d.kept < wanted {
+            let projected = d.tried.to_f64() + ((wanted - d.kept) * d.tried).to_f64() / d.kept.to_f64()
+            if projected <= REJECTION_PROPOSALS.to_f64() {
+                let most = d.tried + 4 * (wanted - d.kept) * d.tried / d.kept + 1000
+                reject(p, wanted, most, deadline, mut rng, mut d)
+            }
+        }
+        if d.kept >= wanted {
+            return from_draws(b, p, d, .Rejection)
+        }
+    }
+    if !(method is .Weighted) {
+        if enumerate(p, EXACT_NODE_CAP) is .Some(all) {
+            return from_draws(b, p, all, .Exact)
+        }
+        if method is .Exact {
+            fail TooManyLayouts {}
+        }
+    }
+    from_weights(b, p, weigh(p, wanted, wanted * 60, deadline, mut rng))
+}
+
+/// The chance that each square holds a ship, with every layout that fits the board equally likely.
+pub fn simulate(b: Board, wanted: u64, method: Method, seed: u64, limit_ms: f64) -> Sim needs { Timer } fails { TooManyLayouts } {
+    let rng = std.rand.seeded(seed)
+    let deadline = Timer.now_ms() + limit_ms
+    if b.size * b.size <= 128 {
+        simulate_with<Narrow>(b, wanted, method, deadline, mut rng)?
+    } else {
+        simulate_with<Wide>(b, wanted, method, deadline, mut rng)?
+    }
+}

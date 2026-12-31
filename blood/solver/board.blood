@@ -1,0 +1,265 @@
+namespace solver
+
+pub const UNKNOWN: u8 = 0
+pub const MISS: u8 = 1
+pub const HIT: u8 = 2
+pub const SUNK: u8 = 3
+
+pub const MAX_SIZE: u64 = 26
+
+pub struct Ship {
+    name: str
+    length: u64
+}
+
+/// What is known about the enemy board. Squares are numbered row by row.
+pub struct Board {
+    size: u64
+    grid: Vec<u8>
+    fleet: Vec<Ship>
+    sunk: Vec<str>
+    no_touch: bool
+}
+
+/// The request can't be answered; `message` is shown to the player, in engine.py's words.
+pub struct Refused {
+    message: str
+}
+
+/// Text in Python's quotes, as engine.py's messages show ship names.
+pub fn quoted(s: str) -> str {
+    let double = s.contains("'") && !s.contains("\"")
+    let q: str = if double { "\"" } else { "'" }
+    let out: str = q.clone()
+    for ch in s.chars() {
+        let c: u32 = ch
+        if c == '\\' {
+            out.push("\\\\")
+        } else if c == '\'' && !double {
+            out.push("\\'")
+        } else if c == '\t' {
+            out.push("\\t")
+        } else if c == '\n' {
+            out.push("\\n")
+        } else if c == '\r' {
+            out.push("\\r")
+        } else if c < 32 || (c >= 127 && c <= 160) || c == 173 {
+            out.push("\\x")
+            push_hex(mut out, c, 2)
+        } else if c != 32 && is_space(c) {
+            out.push("\\u")
+            push_hex(mut out, c, 4)
+        } else {
+            out.push_char(ch)
+        }
+    }
+    out.push(q)
+    out
+}
+
+priv fn push_hex(mut out: str, c: u32, digits: u32) {
+    let hex: str = "0123456789abcdef"
+    for i in 0..digits {
+        let d = ((c >> (4 * (digits - 1 - i))) & 15).to_u64()
+        out.push(hex[d..d + 1])
+    }
+}
+
+/// The characters Python's str.strip removes.
+priv fn is_space(c: u32) -> bool {
+    (c >= 9 && c <= 13) || (c >= 28 && c <= 32) || c == 0x85 || c == 0xa0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200a) || c == 0x2028 || c == 0x2029 || c == 0x202f || c == 0x205f || c == 0x3000
+}
+
+priv fn is_blank(s: str) -> bool {
+    for ch in s.chars() {
+        let c: u32 = ch
+        if !is_space(c) {
+            return false
+        }
+    }
+    true
+}
+
+/// Checks everything engine.Board checks, in the same order.
+pub fn Board.new(size: u64, move grid: Vec<u8>, move fleet: Vec<Ship>, move sunk: Vec<str>, no_touch: bool) -> Board fails { Refused } {
+    if size < 1 || size > MAX_SIZE {
+        fail Refused { message: "Board size must be an integer from 1 to 26" }
+    }
+    if grid.is_empty() {
+        grid = Vec.filled(size * size, UNKNOWN)
+    }
+    if grid.len() != size * size {
+        fail Refused { message: "grid length does not match size" }
+    }
+    for state in grid {
+        if state > SUNK {
+            fail Refused { message: "grid contains an unknown square state" }
+        }
+    }
+    for ship in fleet {
+        if is_blank(ship.name) {
+            fail Refused { message: "Ship names must be nonempty strings" }
+        }
+        if ship.length < 1 || ship.length > size {
+            fail Refused { message: "Ship lengths must be between 1 and board size" }
+        }
+    }
+    // A name must mean one length, or sinking it by name would be ambiguous.
+    let afloat: Map<str, u64> = Map.new()
+    let lengths: Map<str, u64> = Map.new()
+    for ship in fleet {
+        let known = lengths.lookup(ship.name) ?? ship.length
+        if known != ship.length {
+            fail Refused { message: "Ship ${quoted(ship.name)} has conflicting lengths" }
+        }
+        lengths.insert(ship.name.clone(), ship.length)
+        afloat.insert(ship.name.clone(), (afloat.lookup(ship.name) ?? 0) + 1)
+    }
+    for name in sunk {
+        let left = afloat.lookup(name) ?? 0
+        if left == 0 {
+            fail Refused { message: "Ship ${quoted(name)} is not available to sink" }
+        }
+        afloat.insert(name.clone(), left - 1)
+    }
+    Board { size, grid, fleet, sunk, no_touch }
+}
+
+/// Which ships are still afloat: each sunk name removes the first ship left with that name.
+pub fn Board.afloat(b: Board) -> Vec<bool> {
+    let gone: Map<str, u64> = Map.new()
+    for name in b.sunk {
+        gone.insert(name.clone(), (gone.lookup(name) ?? 0) + 1)
+    }
+    let out: Vec<bool> = []
+    for ship in b.fleet {
+        let left = gone.lookup(ship.name) ?? 0
+        if left > 0 {
+            gone.insert(ship.name.clone(), left - 1)
+        }
+        out.push(left == 0)
+    }
+    out
+}
+
+/// Lengths of the ships still afloat, in fleet order.
+pub fn Board.lengths_afloat(b: Board) -> Vec<u64> {
+    let up = b.afloat()
+    let out: Vec<u64> = []
+    for i in 0..up.len() {
+        if up[i] {
+            out.push(b.fleet[i].length)
+        }
+    }
+    out
+}
+
+pub fn Board.count(b: Board, state: u8) -> u64 {
+    let n: u64 = 0
+    for s in b.grid {
+        if s == state {
+            n += 1
+        }
+    }
+    n
+}
+
+pub fn sum_of(xs: Vec<u64>) -> u64 {
+    let n: u64 = 0
+    for x in xs {
+        n += x
+    }
+    n
+}
+
+pub fn Board.warnings(b: Board) -> Vec<str> {
+    let out: Vec<str> = []
+    let all: u64 = 0
+    for ship in b.fleet {
+        all += ship.length
+    }
+    let left = sum_of(b.lengths_afloat())
+    let marked = b.count(SUNK)
+    let sunk_len = all - left
+    if marked != sunk_len {
+        out.push("$marked square(s) are marked SUNK but the ships you marked sunk cover $sunk_len. Mark each sunk ship's squares as SUNK (not HIT) so the simulator doesn't try to fit another ship over them.")
+    }
+    if b.count(HIT) > left {
+        out.push("More open hits than remaining ship squares - check your input.")
+    }
+    out
+}
+
+/// "B7" for row 1, column 6.
+pub fn square_name(square: u64, size: u64) -> str {
+    let rows: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    let r = square / size
+    let out: str = rows[r..r + 1].clone()
+    out.push_u64(square % size + 1)
+    out
+}
+
+/// Open hits in a straight line through `square`, ending at the first square that isn't one.
+priv fn hit_line(b: Board, square: u64, across: bool) -> Vec<u64> {
+    let step = if across { 1 } else { b.size }
+    let at = if across { square % b.size } else { square / b.size }
+    let first = square
+    let before = at
+    while before > 0 && b.grid[first - step] == HIT {
+        first -= step
+        before -= 1
+    }
+    let out: Vec<u64> = []
+    let next = first
+    let pos = before
+    while pos < b.size && b.grid[next] == HIT {
+        out.push(next)
+        next += step
+        pos += 1
+    }
+    out
+}
+
+/// Marks a ship sunk. When the last hit lies on a line of open hits that can only be this ship,
+/// those squares become SUNK too. Returns the squares changed; none when it's ambiguous.
+pub fn auto_sink(mut b: Board, name: str, last: Option<i64>) -> Vec<u64> fails { Refused } {
+    let up = b.afloat()
+    let length: u64 = 0
+    for i in 0..up.len() {
+        if up[i] && b.fleet[i].name == name && length == 0 {
+            length = b.fleet[i].length
+        }
+    }
+    if length == 0 {
+        fail Refused { message: "Ship ${quoted(name)} is unknown or already sunk" }
+    }
+    let squares = b.size * b.size
+    let square = squares
+    if last is .Some(i) {
+        if i < 0 || i.to_u64() >= squares {
+            fail Refused { message: "Last-hit index out of bounds: $i" }
+        }
+        square = i.to_u64()
+    }
+    b.sunk.push(name.clone())
+    if square == squares || b.grid[square] != HIT {
+        return []
+    }
+    let found: Vec<u64> = []
+    if length == 1 {
+        found.push(square)
+    } else {
+        let across = hit_line(b, square, true)
+        let down = hit_line(b, square, false)
+        // Hits both ways could belong to two ships side by side, so the player decides.
+        if across.len() == length && down.len() == 1 {
+            found = across
+        } else if down.len() == length && across.len() == 1 {
+            found = down
+        }
+    }
+    for i in found {
+        b.grid[i] = SUNK
+    }
+    found
+}

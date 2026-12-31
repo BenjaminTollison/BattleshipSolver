@@ -1,0 +1,252 @@
+namespace solver
+
+// The page's two calls. Each takes the JSON body the page would post to server.py and writes
+// {"ok": bool, "data": ...}, the same reply the Android bridge gives.
+
+const DEFAULT_SAMPLES: i64 = 20000
+const MIN_SAMPLES: i64 = 200
+/// server.MAX_SAMPLES.
+pub const MAX_SAMPLES: i64 = 500_000
+/// engine.simulate's default time limit.
+pub const TIME_LIMIT_MS: f64 = 8000.0
+
+priv fn refuse<T>(message: str) -> T fails { Refused } { fail Refused { message: message.clone() } }
+
+/// Reads the board from a request, with server.board_from's rules and messages.
+pub fn read_board(body: std.json.Cursor) -> Board fails { Refused, std.json.Bad } {
+    let size: u64 = 10
+    if body.get_field("size")? is .Some(c) {
+        size = c.as_u64() ?? 0
+    }
+    if size < 1 || size > MAX_SIZE {
+        refuse<()>("Board size must be an integer from 1 to 26")?
+    }
+    let grid: Vec<u8> = []
+    if body.get_field("grid")? is .Some(c) {
+        if !(c.kind()? is .Array) {
+            refuse<()>("grid must be a list of square states")?
+        }
+        let cells = c
+        while cells.next_elem()? is .Some(cell) {
+            grid.push(std.num.min(cell.as_u64() ?? 255, 255).to_u8())
+        }
+    }
+    let fleet: Vec<Ship> = []
+    if body.get_field("fleet")? is .Some(c) {
+        if !(c.kind()? is .Array) {
+            refuse<()>("fleet must be a list of [name, length] pairs")?
+        }
+        let ships = c
+        while ships.next_elem()? is .Some(ship) {
+            if !(ship.kind()? is .Array) {
+                refuse<()>("Each fleet entry must be [name, length]")?
+            }
+            let parts = ship
+            let name = parts.next_elem()?
+            let length = parts.next_elem()?
+            let more = parts.next_elem()?
+            if name is .Some(n) && length is .Some(l) && more.is_none() {
+                if !(n.kind()? is .Str) {
+                    refuse<()>("Ship names must be nonempty strings")?
+                }
+                fleet.push(Ship { name: n.as_str()?, length: l.as_u64() ?? 0 })
+            } else {
+                refuse<()>("Each fleet entry must be [name, length]")?
+            }
+        }
+    } else {
+        fleet = [
+            Ship { name: "Carrier", length: 5 },
+            Ship { name: "Battleship", length: 4 },
+            Ship { name: "Cruiser", length: 3 },
+            Ship { name: "Submarine", length: 3 },
+            Ship { name: "Destroyer", length: 2 },
+        ]
+    }
+    let sunk: Vec<str> = []
+    if body.get_field("sunk")? is .Some(c) {
+        if !(c.kind()? is .Array) {
+            refuse<()>("sunk must be a list of ship names")?
+        }
+        let names = c
+        while names.next_elem()? is .Some(name) {
+            if !(name.kind()? is .Str) {
+                refuse<()>("sunk must be a list of ship names")?
+            }
+            sunk.push(name.as_str()?)
+        }
+    }
+    Board.new(size, move grid, move fleet, move sunk, body.bool_or("no_touch", false)?)?
+}
+
+priv fn push_numbers(mut out: std.bytes.Bytes, xs: Vec<u64>) {
+    out.push_byte('[')
+    for i in 0..xs.len() {
+        if i > 0 {
+            out.push_byte(',')
+        }
+        out.push_u64(xs[i])
+    }
+    out.push_byte(']')
+}
+
+priv fn push_strings(mut out: std.bytes.Bytes, xs: Vec<str>) {
+    out.push_byte('[')
+    for i in 0..xs.len() {
+        if i > 0 {
+            out.push_byte(',')
+        }
+        out.push_str(std.json.encode(xs[i]))
+    }
+    out.push_byte(']')
+}
+
+/// Python's round(x, digits) for the small numbers shown to the player.
+priv fn rounded(x: f64, scale: f64) -> f64 { (x * scale).round_ties_even() / scale }
+
+priv fn push_advice(mut out: std.bytes.Bytes, b: Board, sim: Sim, a: Advice) {
+    out.push_str("{\"mode\":\"${a.mode.label()}\",\"best\":")
+    if a.ranked.is_empty() {
+        out.push_str("null")
+        // engine.py leaves best_name out once every ship is sunk.
+        if !(a.mode is .Done) {
+            out.push_str(",\"best_name\":null")
+        }
+    } else {
+        out.push_u64(a.ranked[0])
+        out.push_str(",\"best_name\":\"${square_name(a.ranked[0], b.size)}\"")
+    }
+    out.push_str(",\"ranked\":[")
+    for k in 0..a.ranked.len() {
+        let i = a.ranked[k]
+        if k > 0 {
+            out.push_byte(',')
+        }
+        out.push_str("{\"idx\":$i,\"name\":\"${square_name(i, b.size)}\",\"p\":${std.json.encode(sim.probs[i])},\"fits\":${sim.fits[i]}}")
+    }
+    out.push_str("],\"parity\":")
+    if a.parity is .Some(p) {
+        out.push_str("{\"modulus\":${p.modulus},\"cls\":${p.cls}}")
+    } else {
+        out.push_str("null")
+    }
+    out.push_str(",\"reason\":")
+    out.push_str(std.json.encode(a.reason))
+    out.push_byte('}')
+}
+
+/// server.analyze for the `control` strategy. Two extra fields are optional: `seed` repeats a
+/// run, and `method` picks one sampler, for tests.
+priv fn answer_analyze(text: [u8], max_samples: i64, limit_ms: f64) -> std.bytes.Bytes needs { Timer } fails { Refused, std.json.Bad } {
+    let start = Timer.now_ms()
+    let body = std.json.Cursor.new(text)
+    let b = read_board(body)?
+    let strategy = body.str_or("strategy", "control")?
+    if strategy != "control" {
+        refuse<()>("The Blood engine only runs the baseline strategy")?
+    }
+    let samples = std.num.clamp(body.i64_or("samples", DEFAULT_SAMPLES)?, MIN_SAMPLES, std.num.max(max_samples, MIN_SAMPLES)).to_u64()
+    let name = body.str_or("method", "auto")?
+    let method: Method = match name {
+        "auto" => .Auto
+        "rejection" => .Rejection
+        "exact" => .Exact
+        "weighted" => .Weighted
+        _ => refuse<Method>("method must be one of ['auto', 'rejection', 'exact', 'weighted']")?
+    }
+    let seed = body.u64_or("seed", start.to_u64())?
+    let sim = simulate(b, samples, method, seed, limit_ms) catch {
+        TooManyLayouts {} => refuse<Sim>("Too many layouts to enumerate")?
+    }
+    if !sim.total_layouts.is_finite() || !sim.ess.is_finite() {
+        refuse<()>("This fleet has too many layouts to weigh")?
+    }
+    let advice = recommend(b, sim, body.bool_or("parity", true)?)
+    let warnings: Vec<str> = []
+    if !sim.consistent && !b.lengths_afloat().is_empty() {
+        warnings.push(if sim.proven {
+            "No fleet layout fits this board (checked exhaustively). Look for a mis-entered square or a ship marked sunk by mistake."
+        } else {
+            "No consistent layout was found by the sampler. Check the board or rerun with more samples; very constrained boards may require additional search."
+        })
+    }
+    warnings.append_move(b.warnings())
+
+    let out = std.bytes.Bytes.with_capacity(16384)
+    out.push_str("{\"ok\":true,\"data\":{\"probs\":[")
+    for i in 0..sim.probs.len() {
+        if i > 0 {
+            out.push_byte(',')
+        }
+        out.push_str(std.json.encode(sim.probs[i]))
+    }
+    out.push_str("],\"fits\":")
+    push_numbers(mut out, sim.fits)
+    out.push_str(",\"samples\":${sim.samples},\"attempts\":${sim.attempts}")
+    out.push_str(",\"consistent\":${sim.consistent},\"method\":\"${sim.method.label()}\"")
+    out.push_str(",\"ess\":${std.json.encode(rounded(sim.ess, 10.0))},\"exact\":${sim.exact},\"proven\":${sim.proven}")
+    out.push_str(",\"total_layouts\":${std.json.encode(sim.total_layouts)},\"rec\":")
+    push_advice(mut out, b, sim, advice)
+    out.push_str(",\"strategy\":\"control\",\"opponent_profile\":null,\"remaining\":[")
+    let up = b.afloat()
+    let first = true
+    for i in 0..up.len() {
+        if up[i] {
+            if !first {
+                out.push_byte(',')
+            }
+            first = false
+            out.push_str("[${std.json.encode(b.fleet[i].name)},${b.fleet[i].length}]")
+        }
+    }
+    out.push_str("],\"warnings\":")
+    push_strings(mut out, warnings)
+    out.push_str(",\"seconds\":${std.json.encode(rounded((Timer.now_ms() - start) / 1000.0, 1000.0))}}}")
+    out
+}
+
+/// server.sink.
+priv fn answer_sink(text: [u8]) -> std.bytes.Bytes fails { Refused, std.json.Bad } {
+    let body = std.json.Cursor.new(text)
+    let b = read_board(body)?
+    let last: Option<i64> = .None
+    if body.get_field("last")? is .Some(c) {
+        if !(c.kind()? is .Null) {
+            last = .Some(c.as_i64()?)
+        }
+    }
+    let converted = auto_sink(mut b, body.field("ship")?.as_str()?, last)?
+    let grid: Vec<u64> = []
+    for state in b.grid {
+        grid.push(state.to_u64())
+    }
+    let out = std.bytes.Bytes.with_capacity(4096)
+    out.push_str("{\"ok\":true,\"data\":{\"grid\":")
+    push_numbers(mut out, grid)
+    out.push_str(",\"sunk\":")
+    push_strings(mut out, b.sunk)
+    out.push_str(",\"converted\":")
+    push_numbers(mut out, converted)
+    out.push_str("}}")
+    out
+}
+
+priv fn error_reply(message: str) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(256)
+    out.push_str("{\"ok\":false,\"data\":{\"error\":${std.json.encode(message)}}}")
+    out
+}
+
+pub fn analyze(body: [u8], max_samples: i64, limit_ms: f64) -> std.bytes.Bytes needs { Timer } {
+    answer_analyze(body, max_samples, limit_ms) catch {
+        Refused { message } => error_reply(message)
+        std.json.Bad { .. } => error_reply("The request isn't valid")
+    }
+}
+
+pub fn sink(body: [u8]) -> std.bytes.Bytes {
+    answer_sink(body) catch {
+        Refused { message } => error_reply(message)
+        std.json.Bad { .. } => error_reply("The request isn't valid")
+    }
+}

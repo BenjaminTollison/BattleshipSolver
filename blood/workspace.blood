@@ -1,0 +1,4 @@
+Workspace {
+    members: ["solver", "web"]
+    toolchain: "0.0.28"
+}

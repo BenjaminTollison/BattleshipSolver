@@ -1,0 +1,1968 @@
+{
+ "boards": {
+  "empty": {
+   "name": "Empty board",
+   "date": "2026-12-30",
+   "load_average_at_start": 1.7,
+   "cpu": "13th Gen Intel(R) Core(TM) i3-1315U",
+   "cores": "performance cores only (CPUs 0-3)",
+   "os": "Linux 7.3.10-6-omarchy",
+   "python": "3.14.10",
+   "browser": "Chromium 159.0.8154.112 Omarchy",
+   "blood": "0.0.28",
+   "wasm_sha256": "301ca4957740a9c889c9396a58cf80001e1f77b3c495ca8b412ab7e8cfaada62",
+   "time_limit_seconds": 600.0,
+   "runs": {
+    "20000": {
+     "python": [
+      {
+       "seconds": 0.09021573700010777,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51684,
+       "best": "D5",
+       "p": 0.2129
+      },
+      {
+       "seconds": 0.09297238200088032,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51035,
+       "best": "E6",
+       "p": 0.21165
+      },
+      {
+       "seconds": 0.09003189600480255,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51458,
+       "best": "G5",
+       "p": 0.21465
+      },
+      {
+       "seconds": 0.09154309899895452,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51425,
+       "best": "G6",
+       "p": 0.2093
+      },
+      {
+       "seconds": 0.0983850659977179,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51671,
+       "best": "E6",
+       "p": 0.2166
+      },
+      {
+       "seconds": 0.09467504100030055,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51989,
+       "best": "E6",
+       "p": 0.21375
+      },
+      {
+       "seconds": 0.09384787399903871,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 50970,
+       "best": "F5",
+       "p": 0.21325
+      },
+      {
+       "seconds": 0.0946187780064065,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 50821,
+       "best": "E6",
+       "p": 0.21115
+      },
+      {
+       "seconds": 0.09393992600234924,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51039,
+       "best": "E6",
+       "p": 0.21685
+      },
+      {
+       "seconds": 0.09197245399991516,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 50831,
+       "best": "F6",
+       "p": 0.21825
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 0.004070000000298024,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51260,
+       "best": "F5",
+       "p": 0.217
+      },
+      {
+       "seconds": 0.004215000003576279,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51417,
+       "best": "E5",
+       "p": 0.2138
+      },
+      {
+       "seconds": 0.002704999998211861,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51737,
+       "best": "E5",
+       "p": 0.21585
+      },
+      {
+       "seconds": 0.0027950000017881393,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 52136,
+       "best": "F4",
+       "p": 0.2131
+      },
+      {
+       "seconds": 0.0023599999994039535,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51544,
+       "best": "F6",
+       "p": 0.2134
+      },
+      {
+       "seconds": 0.002784999996423721,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51148,
+       "best": "F6",
+       "p": 0.21425
+      },
+      {
+       "seconds": 0.0025099999979138372,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51476,
+       "best": "E4",
+       "p": 0.2129
+      },
+      {
+       "seconds": 0.0022100000008940697,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51231,
+       "best": "F6",
+       "p": 0.21595
+      },
+      {
+       "seconds": 0.0023900000005960464,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51514,
+       "best": "E6",
+       "p": 0.21065
+      },
+      {
+       "seconds": 0.0021950000002980232,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51205,
+       "best": "F6",
+       "p": 0.21975
+      },
+      {
+       "seconds": 0.0022249999940395357,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51599,
+       "best": "F5",
+       "p": 0.21465
+      },
+      {
+       "seconds": 0.0021799999997019768,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51287,
+       "best": "F4",
+       "p": 0.21255
+      },
+      {
+       "seconds": 0.002155000001192093,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51326,
+       "best": "E6",
+       "p": 0.21625
+      },
+      {
+       "seconds": 0.002160000003874302,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51827,
+       "best": "E5",
+       "p": 0.2152
+      },
+      {
+       "seconds": 0.0023500000014901163,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51519,
+       "best": "E6",
+       "p": 0.2153
+      },
+      {
+       "seconds": 0.00225,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51929,
+       "best": "F6",
+       "p": 0.21415
+      },
+      {
+       "seconds": 0.002364999994635582,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51596,
+       "best": "F6",
+       "p": 0.21485
+      },
+      {
+       "seconds": 0.0021649999991059303,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51989,
+       "best": "E6",
+       "p": 0.2148
+      },
+      {
+       "seconds": 0.0021649999991059303,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51277,
+       "best": "F5",
+       "p": 0.21395
+      },
+      {
+       "seconds": 0.002690000005066395,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51608,
+       "best": "F5",
+       "p": 0.21595
+      },
+      {
+       "seconds": 0.002649999998509884,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51189,
+       "best": "D5",
+       "p": 0.2125
+      },
+      {
+       "seconds": 0.002725000001490116,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51558,
+       "best": "D6",
+       "p": 0.2127
+      },
+      {
+       "seconds": 0.002519999995827675,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51606,
+       "best": "F5",
+       "p": 0.2176
+      },
+      {
+       "seconds": 0.0023450000062584875,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51278,
+       "best": "F6",
+       "p": 0.2139
+      },
+      {
+       "seconds": 0.0028249999955296517,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51001,
+       "best": "F6",
+       "p": 0.2177
+      },
+      {
+       "seconds": 0.0022800000011920928,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51703,
+       "best": "E4",
+       "p": 0.21575
+      },
+      {
+       "seconds": 0.0021999999955296516,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51305,
+       "best": "F5",
+       "p": 0.21905
+      },
+      {
+       "seconds": 0.00233500000089407,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51244,
+       "best": "F6",
+       "p": 0.21315
+      },
+      {
+       "seconds": 0.002804999999701977,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51763,
+       "best": "E5",
+       "p": 0.21555
+      },
+      {
+       "seconds": 0.002530000001192093,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 51730,
+       "best": "F7",
+       "p": 0.21745
+      }
+     ]
+    },
+    "1000000": {
+     "python": [
+      {
+       "seconds": 37.14360654899792,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.21405389543361475
+      },
+      {
+       "seconds": 37.859489738002594,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.21397490677684894
+      },
+      {
+       "seconds": 37.78613326999766,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E5",
+       "p": 0.21399581828272407
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 1.8825249999985099,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.21418365682618745
+      },
+      {
+       "seconds": 2.0296299999952314,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E5",
+       "p": 0.21362980427422593
+      },
+      {
+       "seconds": 2.240539999999106,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E6",
+       "p": 0.2142930633827179
+      },
+      {
+       "seconds": 2.065405000001192,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.21370734937836083
+      },
+      {
+       "seconds": 1.947939999997616,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E5",
+       "p": 0.21360514437361214
+      },
+      {
+       "seconds": 1.9547999999970198,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.2138676260156175
+      },
+      {
+       "seconds": 1.987490000002086,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.21402598196388378
+      },
+      {
+       "seconds": 1.9383950000032784,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.2140025143759626
+      },
+      {
+       "seconds": 1.9685349999964237,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E6",
+       "p": 0.21376716243338575
+      },
+      {
+       "seconds": 1.9347300000041723,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.21370345370328828
+      },
+      {
+       "seconds": 1.9133999999985098,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.2140605045018163
+      },
+      {
+       "seconds": 1.945655000001192,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.21433998352828318
+      },
+      {
+       "seconds": 1.9647300000041723,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.21336660582088282
+      },
+      {
+       "seconds": 1.916094999998808,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F6",
+       "p": 0.2141036186363252
+      },
+      {
+       "seconds": 1.916594999998808,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E6",
+       "p": 0.21380478992082694
+      }
+     ]
+    }
+   }
+  },
+  "midgame": {
+   "name": "Midgame, hunting",
+   "date": "2026-12-30",
+   "load_average_at_start": 1.27,
+   "cpu": "13th Gen Intel(R) Core(TM) i3-1315U",
+   "cores": "performance cores only (CPUs 0-3)",
+   "os": "Linux 7.3.10-6-omarchy",
+   "python": "3.14.10",
+   "browser": "Chromium 159.0.8154.112 Omarchy",
+   "blood": "0.0.28",
+   "wasm_sha256": "301ca4957740a9c889c9396a58cf80001e1f77b3c495ca8b412ab7e8cfaada62",
+   "time_limit_seconds": 600.0,
+   "runs": {
+    "20000": {
+     "python": [
+      {
+       "seconds": 0.0756396639990271,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48373,
+       "best": "D4",
+       "p": 0.4175
+      },
+      {
+       "seconds": 0.07946473500487627,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48181,
+       "best": "D4",
+       "p": 0.4219
+      },
+      {
+       "seconds": 0.07989897800143808,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48338,
+       "best": "D4",
+       "p": 0.41645
+      },
+      {
+       "seconds": 0.07980837299692212,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48271,
+       "best": "D4",
+       "p": 0.4166
+      },
+      {
+       "seconds": 0.08221951599989552,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48293,
+       "best": "D4",
+       "p": 0.41295
+      },
+      {
+       "seconds": 0.08251360600115731,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48862,
+       "best": "D4",
+       "p": 0.4119
+      },
+      {
+       "seconds": 0.08032150000508409,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48256,
+       "best": "D4",
+       "p": 0.41425
+      },
+      {
+       "seconds": 0.08048553600383457,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48004,
+       "best": "D4",
+       "p": 0.41345
+      },
+      {
+       "seconds": 0.07925338400673354,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47960,
+       "best": "D4",
+       "p": 0.4178
+      },
+      {
+       "seconds": 0.08158407500013709,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48148,
+       "best": "D4",
+       "p": 0.4223
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 0.003005000002682209,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47778,
+       "best": "D4",
+       "p": 0.4119
+      },
+      {
+       "seconds": 0.0031150000020861626,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48681,
+       "best": "D4",
+       "p": 0.41655
+      },
+      {
+       "seconds": 0.0022800000011920928,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48017,
+       "best": "D4",
+       "p": 0.41645
+      },
+      {
+       "seconds": 0.0021050000041723253,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48162,
+       "best": "D4",
+       "p": 0.4162
+      },
+      {
+       "seconds": 0.001969999998807907,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48001,
+       "best": "D4",
+       "p": 0.41755
+      },
+      {
+       "seconds": 0.0019450000002980232,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48064,
+       "best": "D4",
+       "p": 0.4158
+      },
+      {
+       "seconds": 0.0019600000008940695,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48099,
+       "best": "D4",
+       "p": 0.4118
+      },
+      {
+       "seconds": 0.0019650000035762788,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47875,
+       "best": "D4",
+       "p": 0.4158
+      },
+      {
+       "seconds": 0.0021649999991059303,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48008,
+       "best": "D4",
+       "p": 0.4117
+      },
+      {
+       "seconds": 0.001955000005662441,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48163,
+       "best": "D4",
+       "p": 0.4125
+      },
+      {
+       "seconds": 0.0020799999982118607,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48423,
+       "best": "D4",
+       "p": 0.4182
+      },
+      {
+       "seconds": 0.0021150000020861625,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48429,
+       "best": "D4",
+       "p": 0.4153
+      },
+      {
+       "seconds": 0.0024500000029802323,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48181,
+       "best": "D4",
+       "p": 0.4137
+      },
+      {
+       "seconds": 0.002090000003576279,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47978,
+       "best": "D4",
+       "p": 0.41765
+      },
+      {
+       "seconds": 0.0019749999940395354,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48123,
+       "best": "D4",
+       "p": 0.4162
+      },
+      {
+       "seconds": 0.0019400000050663949,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48737,
+       "best": "D4",
+       "p": 0.41345
+      },
+      {
+       "seconds": 0.0020549999997019766,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48575,
+       "best": "D4",
+       "p": 0.4123
+      },
+      {
+       "seconds": 0.0018549999967217446,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48384,
+       "best": "D4",
+       "p": 0.41115
+      },
+      {
+       "seconds": 0.0020450000017881395,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47821,
+       "best": "D4",
+       "p": 0.413
+      },
+      {
+       "seconds": 0.0022400000020861626,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48471,
+       "best": "D4",
+       "p": 0.41385
+      },
+      {
+       "seconds": 0.0019349999949336053,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48213,
+       "best": "D4",
+       "p": 0.41495
+      },
+      {
+       "seconds": 0.0018299999982118607,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48080,
+       "best": "D4",
+       "p": 0.41525
+      },
+      {
+       "seconds": 0.0018350000008940696,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48381,
+       "best": "D4",
+       "p": 0.4161
+      },
+      {
+       "seconds": 0.001910000003874302,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47998,
+       "best": "D4",
+       "p": 0.4125
+      },
+      {
+       "seconds": 0.001894999995827675,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48131,
+       "best": "D4",
+       "p": 0.4199
+      },
+      {
+       "seconds": 0.001875,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48543,
+       "best": "D4",
+       "p": 0.4207
+      },
+      {
+       "seconds": 0.0020250000059604647,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48049,
+       "best": "D4",
+       "p": 0.4182
+      },
+      {
+       "seconds": 0.0019649999961256982,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 48282,
+       "best": "D4",
+       "p": 0.40965
+      },
+      {
+       "seconds": 0.0019849999994039536,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47927,
+       "best": "D4",
+       "p": 0.4191
+      },
+      {
+       "seconds": 0.0019800000041723252,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 47954,
+       "best": "D4",
+       "p": 0.42175
+      }
+     ]
+    },
+    "1000000": {
+     "python": [
+      {
+       "seconds": 16.316732344996126,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4164924936751455
+      },
+      {
+       "seconds": 16.011053591995733,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4170945810459663
+      },
+      {
+       "seconds": 15.507362291995378,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41598352774749964
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 0.7784849999994039,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41727506638161194
+      },
+      {
+       "seconds": 0.765664999999106,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41690353835981375
+      },
+      {
+       "seconds": 0.7672449999973178,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4171304095828513
+      },
+      {
+       "seconds": 0.7699399999976159,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4162365530858766
+      },
+      {
+       "seconds": 0.7814400000050664,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41684109700354044
+      },
+      {
+       "seconds": 0.780890000000596,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41634932909115036
+      },
+      {
+       "seconds": 0.7852399999946356,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41672944609917273
+      },
+      {
+       "seconds": 0.8239549999982119,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4169087347543804
+      },
+      {
+       "seconds": 0.8706499999985099,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4175003243191205
+      },
+      {
+       "seconds": 0.8846749999970198,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4160683850987003
+      },
+      {
+       "seconds": 0.939320000000298,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41657209345148366
+      },
+      {
+       "seconds": 0.756960000000894,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4169946626828258
+      },
+      {
+       "seconds": 0.75175,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41793071453332875
+      },
+      {
+       "seconds": 0.7428150000050664,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.4167457499698501
+      },
+      {
+       "seconds": 0.7447799999937416,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D4",
+       "p": 0.41737809716745533
+      }
+     ]
+    }
+   }
+  },
+  "one_hit": {
+   "name": "One open hit",
+   "date": "2026-12-30",
+   "load_average_at_start": 1.23,
+   "cpu": "13th Gen Intel(R) Core(TM) i3-1315U",
+   "cores": "performance cores only (CPUs 0-3)",
+   "os": "Linux 7.3.10-6-omarchy",
+   "python": "3.14.10",
+   "browser": "Chromium 159.0.8154.112 Omarchy",
+   "blood": "0.0.28",
+   "wasm_sha256": "301ca4957740a9c889c9396a58cf80001e1f77b3c495ca8b412ab7e8cfaada62",
+   "time_limit_seconds": 600.0,
+   "runs": {
+    "20000": {
+     "python": [
+      {
+       "seconds": 0.3487076320016058,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 335202,
+       "best": "F5",
+       "p": 0.6124
+      },
+      {
+       "seconds": 0.352513561003434,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 341726,
+       "best": "D5",
+       "p": 0.61995
+      },
+      {
+       "seconds": 0.3602574380056467,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 343780,
+       "best": "F5",
+       "p": 0.62125
+      },
+      {
+       "seconds": 0.3524999889996252,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 337002,
+       "best": "D5",
+       "p": 0.6238
+      },
+      {
+       "seconds": 0.3543094410051708,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336797,
+       "best": "D5",
+       "p": 0.61475
+      },
+      {
+       "seconds": 0.3583764560025884,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 340993,
+       "best": "F5",
+       "p": 0.62025
+      },
+      {
+       "seconds": 0.35235411500616465,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336718,
+       "best": "F5",
+       "p": 0.6206
+      },
+      {
+       "seconds": 0.3606978669995442,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 340829,
+       "best": "D5",
+       "p": 0.61915
+      },
+      {
+       "seconds": 0.3595947799985879,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 341843,
+       "best": "F5",
+       "p": 0.62075
+      },
+      {
+       "seconds": 0.35382333600136917,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336319,
+       "best": "D5",
+       "p": 0.6196
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 0.012524999998509884,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 334448,
+       "best": "F5",
+       "p": 0.618
+      },
+      {
+       "seconds": 0.012429999999701976,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 334601,
+       "best": "D5",
+       "p": 0.623
+      },
+      {
+       "seconds": 0.012655000001192093,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 338785,
+       "best": "F5",
+       "p": 0.61885
+      },
+      {
+       "seconds": 0.012439999997615815,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 343236,
+       "best": "D5",
+       "p": 0.62095
+      },
+      {
+       "seconds": 0.01245499999821186,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 339435,
+       "best": "F5",
+       "p": 0.6221
+      },
+      {
+       "seconds": 0.01258500000089407,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 343129,
+       "best": "D5",
+       "p": 0.6184
+      },
+      {
+       "seconds": 0.012485000006854534,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 341251,
+       "best": "D5",
+       "p": 0.619
+      },
+      {
+       "seconds": 0.012384999997913837,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336993,
+       "best": "D5",
+       "p": 0.6231
+      },
+      {
+       "seconds": 0.012505000002682209,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336919,
+       "best": "F5",
+       "p": 0.61495
+      },
+      {
+       "seconds": 0.013030000001192093,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 340670,
+       "best": "D5",
+       "p": 0.61925
+      },
+      {
+       "seconds": 0.012424999997019768,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 338776,
+       "best": "F5",
+       "p": 0.6155
+      },
+      {
+       "seconds": 0.012300000004470348,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 337615,
+       "best": "D5",
+       "p": 0.6178
+      },
+      {
+       "seconds": 0.012530000001192093,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 340140,
+       "best": "F5",
+       "p": 0.62325
+      },
+      {
+       "seconds": 0.012234999999403954,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 338393,
+       "best": "F5",
+       "p": 0.6183
+      },
+      {
+       "seconds": 0.01232999999821186,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336189,
+       "best": "F5",
+       "p": 0.61585
+      },
+      {
+       "seconds": 0.01242000000178814,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 340109,
+       "best": "F5",
+       "p": 0.62435
+      },
+      {
+       "seconds": 0.01229500000178814,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 337158,
+       "best": "F5",
+       "p": 0.62235
+      },
+      {
+       "seconds": 0.012289999999105931,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 338063,
+       "best": "D5",
+       "p": 0.6236
+      },
+      {
+       "seconds": 0.012339999996125698,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 337681,
+       "best": "D5",
+       "p": 0.62705
+      },
+      {
+       "seconds": 0.012255000002682209,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 338247,
+       "best": "F5",
+       "p": 0.6166
+      },
+      {
+       "seconds": 0.012450000002980232,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 340763,
+       "best": "D5",
+       "p": 0.61995
+      },
+      {
+       "seconds": 0.012219999998807907,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336398,
+       "best": "F5",
+       "p": 0.6181
+      },
+      {
+       "seconds": 0.012325000002980232,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 339871,
+       "best": "F5",
+       "p": 0.62095
+      },
+      {
+       "seconds": 0.012414999999105931,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 335103,
+       "best": "F5",
+       "p": 0.61435
+      },
+      {
+       "seconds": 0.011990000002086162,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 335394,
+       "best": "D5",
+       "p": 0.6222
+      },
+      {
+       "seconds": 0.011924999997019767,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 336618,
+       "best": "D5",
+       "p": 0.6183
+      },
+      {
+       "seconds": 0.012219999998807907,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 339670,
+       "best": "F5",
+       "p": 0.62045
+      },
+      {
+       "seconds": 0.012134999997913837,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 338449,
+       "best": "D5",
+       "p": 0.62165
+      },
+      {
+       "seconds": 0.012365000002086162,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 341923,
+       "best": "F5",
+       "p": 0.6186
+      },
+      {
+       "seconds": 0.012254999995231629,
+       "samples": 20000,
+       "method": "rejection",
+       "attempts": 337857,
+       "best": "F5",
+       "p": 0.61685
+      }
+     ]
+    },
+    "1000000": {
+     "python": [
+      {
+       "seconds": 34.631477224000264,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6176464178489007
+      },
+      {
+       "seconds": 34.52826257299603,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6176729288142263
+      },
+      {
+       "seconds": 35.446306158999505,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6168988052478211
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 1.8208850000053645,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.6180169768259136
+      },
+      {
+       "seconds": 1.994005000002682,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6179192199537938
+      },
+      {
+       "seconds": 2.216259999997914,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6177767947407464
+      },
+      {
+       "seconds": 1.8201149999946356,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6179025088529579
+      },
+      {
+       "seconds": 1.8059450000002981,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.6177378755427559
+      },
+      {
+       "seconds": 1.8408349999934435,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.6176949080182538
+      },
+      {
+       "seconds": 1.8315050000026822,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.617206396510413
+      },
+      {
+       "seconds": 1.8555650000050663,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6175611978925292
+      },
+      {
+       "seconds": 1.8148350000008941,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "F5",
+       "p": 0.6176870860049514
+      },
+      {
+       "seconds": 1.7704800000041723,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6179037758670157
+      },
+      {
+       "seconds": 1.7610099999979139,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6175676980788949
+      },
+      {
+       "seconds": 1.784155000001192,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6177268802826185
+      },
+      {
+       "seconds": 1.786304999999702,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6182152174017033
+      },
+      {
+       "seconds": 1.8097250000014902,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6182421300415238
+      },
+      {
+       "seconds": 1.7973150000050664,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "D5",
+       "p": 0.6178046812198288
+      }
+     ]
+    }
+   }
+  },
+  "two_hits": {
+   "name": "Two open hits",
+   "date": "2026-12-30",
+   "load_average_at_start": 2.05,
+   "cpu": "13th Gen Intel(R) Core(TM) i3-1315U",
+   "cores": "performance cores only (CPUs 0-3)",
+   "os": "Linux 7.3.10-6-omarchy",
+   "python": "3.14.10",
+   "browser": "Chromium 159.0.8154.112 Omarchy",
+   "blood": "0.0.28",
+   "wasm_sha256": "301ca4957740a9c889c9396a58cf80001e1f77b3c495ca8b412ab7e8cfaada62",
+   "time_limit_seconds": 600.0,
+   "runs": {
+    "20000": {
+     "python": [
+      {
+       "seconds": 0.6480368840057054,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7938213284193877
+      },
+      {
+       "seconds": 0.6477127759935684,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7996410857812877
+      },
+      {
+       "seconds": 0.6570676709961845,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.805305701764545
+      },
+      {
+       "seconds": 0.6600929619962699,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8019881626978398
+      },
+      {
+       "seconds": 0.662069000005431,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8063972904510457
+      },
+      {
+       "seconds": 0.6787932169972919,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8005532143473832
+      },
+      {
+       "seconds": 0.6822037669990095,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7961120408510858
+      },
+      {
+       "seconds": 0.6799024099964299,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7962745455734552
+      },
+      {
+       "seconds": 0.6659849049974582,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7976467308215196
+      },
+      {
+       "seconds": 0.6808306590028224,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.795423375985017
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 0.031075000002980233,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.797351810807449
+      },
+      {
+       "seconds": 0.030725000001490116,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7987896000878639
+      },
+      {
+       "seconds": 0.03233500000089407,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8011777408463059
+      },
+      {
+       "seconds": 0.03220500000566244,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8014874762926104
+      },
+      {
+       "seconds": 0.03045499999821186,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7893464622969608
+      },
+      {
+       "seconds": 0.030439999997615815,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7989032053489938
+      },
+      {
+       "seconds": 0.030395000003278255,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8017261548580512
+      },
+      {
+       "seconds": 0.03026000000536442,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7934217115877379
+      },
+      {
+       "seconds": 0.031359999999403955,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7973457777463683
+      },
+      {
+       "seconds": 0.030390000000596048,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7982964144477996
+      },
+      {
+       "seconds": 0.030355000004172326,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7980715455038426
+      },
+      {
+       "seconds": 0.031595000006258485,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8034892412007678
+      },
+      {
+       "seconds": 0.03258500000089407,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8017243645400247
+      },
+      {
+       "seconds": 0.03354500000178814,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7957767827657639
+      },
+      {
+       "seconds": 0.03583500000089407,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7982368938247508
+      },
+      {
+       "seconds": 0.033024999998509885,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.79817290271314
+      },
+      {
+       "seconds": 0.035134999997913835,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7959760938490392
+      },
+      {
+       "seconds": 0.033159999996423724,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.800493201685692
+      },
+      {
+       "seconds": 0.033375,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7968984962035673
+      },
+      {
+       "seconds": 0.03307999999821186,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7991654513061759
+      },
+      {
+       "seconds": 0.03175500000268221,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8016575691550817
+      },
+      {
+       "seconds": 0.03172500000149012,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8004596321885235
+      },
+      {
+       "seconds": 0.03257999999821186,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7955094095016254
+      },
+      {
+       "seconds": 0.03250999999791384,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7964383249765502
+      },
+      {
+       "seconds": 0.03235499999672174,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7987058001616132
+      },
+      {
+       "seconds": 0.032970000006258486,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7990271494831097
+      },
+      {
+       "seconds": 0.03251000000536442,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7977363833592457
+      },
+      {
+       "seconds": 0.03255999999493361,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.8027121458944962
+      },
+      {
+       "seconds": 0.033615000002086164,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.802911547300174
+      },
+      {
+       "seconds": 0.030239999994635582,
+       "samples": 20000,
+       "method": "weighted",
+       "attempts": 20000,
+       "best": "E4",
+       "p": 0.7958597894070747
+      }
+     ]
+    },
+    "1000000": {
+     "python": [
+      {
+       "seconds": 30.83659720399737,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7987062170912023
+      },
+      {
+       "seconds": 31.02464251100173,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7991813002092039
+      },
+      {
+       "seconds": 30.96390158500435,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7992058128759656
+      }
+     ],
+     "blood": [
+      {
+       "seconds": 1.484070000000298,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7997326397326483
+      },
+      {
+       "seconds": 1.4682849999964238,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7984164158425671
+      },
+      {
+       "seconds": 1.6466300000026821,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7988969035001132
+      },
+      {
+       "seconds": 1.7846449999958276,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7995306632565661
+      },
+      {
+       "seconds": 1.6570900000035762,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7985005589872273
+      },
+      {
+       "seconds": 1.471984999999404,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7995708795985481
+      },
+      {
+       "seconds": 1.5001200000047683,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7989727941359358
+      },
+      {
+       "seconds": 1.4799399999976157,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.799087317145792
+      },
+      {
+       "seconds": 1.4734549999982118,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.798808261361299
+      },
+      {
+       "seconds": 1.4772000000029801,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7989207825271799
+      },
+      {
+       "seconds": 1.483054999999702,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7987392159590692
+      },
+      {
+       "seconds": 1.499344999998808,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7986076486546906
+      },
+      {
+       "seconds": 1.4724050000011921,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.798653297397168
+      },
+      {
+       "seconds": 1.531704999998212,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7992866320956233
+      },
+      {
+       "seconds": 1.4688599999994039,
+       "samples": 1000000,
+       "method": "weighted",
+       "attempts": 1000000,
+       "best": "E4",
+       "p": 0.7983472875391009
+      }
+     ]
+    }
+   }
+  }
+ }
+}

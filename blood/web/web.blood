@@ -1,0 +1,42 @@
+namespace web
+
+// The WebAssembly module inside dashboard.html. Each call takes a JSON request and writes a JSON
+// reply into the caller's buffer.
+
+pub extern service JsHost {
+    fn now_ms() -> f64 = "now_ms"
+}
+
+pub layer JsTimer: solver.Timer needs { JsHost } {
+    fn now_ms() -> f64 { JsHost.now_ms() }
+}
+
+/// Copies the reply out. Returns its length; if that's more than `out` holds, nothing was written.
+priv fn deliver(reply: std.bytes.Bytes, mut out: [u8]) -> u64 {
+    let bytes = reply.view_of()
+    if bytes.len() <= out.len() {
+        for i in 0..bytes.len() {
+            out[i] = bytes[i]
+        }
+    }
+    bytes.len()
+}
+
+@export("solver_analyze")
+pub fn analyze(body: [u8], mut out: [u8]) -> u64 {
+    provide { JsHost, JsTimer } {
+        deliver(solver.analyze(body, solver.MAX_SAMPLES, solver.TIME_LIMIT_MS), mut out)
+    }
+}
+
+/// `solver_analyze` with the caller's own limits. The app never calls it; the benchmark does, to
+/// run more simulations than the app allows.
+@export("solver_analyze_limits")
+pub fn analyze_limits(body: [u8], max_samples: u32, limit_ms: f64, mut out: [u8]) -> u64 {
+    provide { JsHost, JsTimer } {
+        deliver(solver.analyze(body, max_samples.to_i64(), limit_ms), mut out)
+    }
+}
+
+@export("solver_sink")
+pub fn sink(body: [u8], mut out: [u8]) -> u64 { deliver(solver.sink(body), mut out) }

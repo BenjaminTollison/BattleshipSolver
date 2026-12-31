@@ -24,6 +24,16 @@ cd android
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
+## Beta
+
+`./gradlew assembleBeta` builds the pre-release, "Battleship Solver Beta"
+(`app/build/outputs/apk/beta/app-beta.apk`). It has its own application id, ending in `.beta`,
+so it installs beside the stable app and keeps its own games. It is signed with the same key.
+
+Only the beta contains the [Blood engine](../blood/README.md). `assembleRelease` strips it from
+the page, so the stable app calculates everything in Python. The beta's version is set under
+`androidComponents` in `app/build.gradle.kts`.
+
 ## Signing
 
 Release builds are signed when these properties are in `~/.gradle/gradle.properties`.
@@ -43,4 +53,5 @@ update signed with the same key as the installed app.
 
 1. Raise `versionCode` (by 1) and `versionName` in `app/build.gradle.kts`.
 2. Build, install on a phone and play a few moves.
-3. Publish a GitHub release tagged `v<versionName>` with the APK attached.
+3. Publish a GitHub release tagged `v<versionName>` with the APK attached. Mark a beta as a
+   pre-release, so the stable version stays "Latest".

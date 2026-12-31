@@ -1,0 +1,180 @@
+namespace solver
+
+/// Checkerboard class `cls` of squares where (row + column) mod `modulus` is the same.
+@derive(Copy, Eq)
+pub struct Parity {
+    modulus: u64
+    cls: u64
+}
+
+@derive(Copy, Eq)
+pub enum Mode {
+    Inconsistent
+    Done
+    Unavailable
+    Target
+    Hunt
+}
+
+pub struct Advice {
+    mode: Mode
+    /// The best squares, best first.
+    ranked: Vec<u64>
+    parity: Option<Parity>
+    reason: str
+}
+
+pub fn Mode.label(m: Mode) -> str {
+    match m {
+        .Inconsistent => "inconsistent"
+        .Done => "done"
+        .Unavailable => "unavailable"
+        .Target => "target"
+        .Hunt => "hunt"
+    }
+}
+
+const RANKED: u64 = 5
+
+/// Adds numbers the way Python's `sum` does (Neumaier), so a tie between checkerboard classes
+/// breaks the same way in both engines.
+pub fn python_sum(xs: Vec<f64>) -> f64 {
+    let sum: f64 = 0.0
+    let lost: f64 = 0.0
+    for x in xs {
+        let t = sum + x
+        if sum.abs() >= x.abs() {
+            lost += (sum - t) + x
+        } else {
+            lost += (x - t) + sum
+        }
+        sum = t
+    }
+    sum + lost
+}
+
+/// The longest straight run through `square` free of misses and sunk ships.
+pub fn longest_run(b: Board, square: u64) -> u64 {
+    let best: u64 = 0
+    for turn in 0u64..2 {
+        let down = turn == 1
+        let step = if down { b.size } else { 1 }
+        let at = if down { square / b.size } else { square % b.size }
+        let run: u64 = 1
+        let before = at
+        let s = square
+        while before > 0 && is_free(b, s - step) {
+            s -= step
+            before -= 1
+            run += 1
+        }
+        let after = at
+        s = square
+        while after + 1 < b.size && is_free(b, s + step) {
+            s += step
+            after += 1
+            run += 1
+        }
+        best = std.num.max(best, run)
+    }
+    best
+}
+
+priv fn is_free(b: Board, square: u64) -> bool { b.grid[square] == UNKNOWN || b.grid[square] == HIT }
+
+/// Distance from the middle of a 10x10 board, engine.py's last tie-break whatever the size.
+priv fn off_center(square: u64, size: u64) -> f64 {
+    ((square % size).to_f64() - 4.5).abs() + ((square / size).to_f64() - 4.5).abs()
+}
+
+/// Is square `x` a better shot than `y`?
+priv fn beats(sim: Sim, size: u64, x: u64, y: u64) -> bool {
+    if sim.probs[x] != sim.probs[y] {
+        return sim.probs[x] > sim.probs[y]
+    }
+    if sim.fits[x] != sim.fits[y] {
+        return sim.fits[x] > sim.fits[y]
+    }
+    let dx = off_center(x, size)
+    let dy = off_center(y, size)
+    if dx != dy { dx < dy } else { x < y }
+}
+
+/// Picks the next shot from the heat map, by the same rules as engine.recommend.
+pub fn recommend(b: Board, sim: Sim, use_parity: bool) -> Advice {
+    if !sim.consistent {
+        return Advice {
+            mode: .Inconsistent
+            ranked: []
+            parity: .None
+            reason: "The sampler found no fleet layout consistent with the recorded board. Check for mistakes or try more samples before requesting another shot."
+        }
+    }
+    let lengths = b.lengths_afloat()
+    if lengths.is_empty() {
+        return Advice { mode: .Done, ranked: [], parity: .None, reason: "All ships are sunk - you win!" }
+    }
+    let shortest = lengths[0]
+    for length in lengths {
+        shortest = std.num.min(shortest, length)
+    }
+    // Only squares where a remaining ship can still fit.
+    let candidates: Vec<u64> = []
+    for i in 0..b.grid.len() {
+        if b.grid[i] == UNKNOWN && sim.probs[i] > 0.0 && longest_run(b, i) >= shortest {
+            candidates.push(i)
+        }
+    }
+    if candidates.is_empty() {
+        return Advice {
+            mode: .Unavailable
+            ranked: []
+            parity: .None
+            reason: "No untried square has a positive estimated ship probability. Check the board or increase the simulation sample count."
+        }
+    }
+    let mode: Mode = if b.count(HIT) > 0 { .Target } else { .Hunt }
+    let parity: Option<Parity> = .None
+    let reason: str = if mode is .Target {
+        "TARGET mode - you have open hits; firing at the square most likely to extend them, based on the simulated layouts."
+    } else {
+        "HUNT mode - highest-probability square."
+    }
+    if mode is .Hunt && use_parity && shortest >= 2 {
+        // Stay with the class already being shot at; break ties by probability.
+        let chosen: Option<u64> = .None
+        let most_fired: u64 = 0
+        let most_mass: f64 = 0.0
+        for k in 0..shortest {
+            let fired: u64 = 0
+            for i in 0..b.grid.len() {
+                if b.grid[i] != UNKNOWN && (i / b.size + i % b.size) % shortest == k {
+                    fired += 1
+                }
+            }
+            let probs: Vec<f64> = []
+            for i in candidates {
+                if (i / b.size + i % b.size) % shortest == k {
+                    probs.push(sim.probs[i])
+                }
+            }
+            if probs.is_empty() {
+                continue
+            }
+            let mass = python_sum(probs)
+            if chosen.is_none() || fired > most_fired || (fired == most_fired && mass > most_mass) {
+                chosen = .Some(k)
+                most_fired = fired
+                most_mass = mass
+            }
+        }
+        if chosen is .Some(cls) {
+            candidates.retain { i => (i / b.size + i % b.size) % shortest == cls }
+            parity = .Some(Parity { modulus: shortest, cls })
+            reason = "HUNT mode - checkerboard search. Smallest ship left is $shortest long, so every ship must cross a square where (row+col) mod $shortest = $cls. Picked the highest-probability square in that pattern."
+        }
+    }
+    candidates.sort_by { x, y => if x == y { Ordering.Equal } else if beats(sim, b.size, x, y) { Ordering.Less } else { Ordering.Greater } }
+    candidates.truncate(RANKED)
+    Advice { mode, ranked: candidates, parity, reason }
+}

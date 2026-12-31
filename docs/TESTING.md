@@ -19,6 +19,16 @@ python -m pytest -rxX -q tests/   # explain known issues and unexpected passes
 The tests use fixed random seeds and tiny boards so they can run without NumPy,
 SciPy, a browser, or external services. HTTP tests bind only to 127.0.0.1.
 
+## The Blood engine (beta)
+
+* `tests/test_blood_engine.py` compares the WebAssembly in `dashboard.html` with `engine.py`: exactly
+  on small boards, and statistically on 76 larger ones. The thresholds are in its docstring. It needs Node.js.
+* `tests/test_dashboard_browser.py` checks the engine setting and the fallback to Python in headless Chromium.
+* `cd blood && blood test solver` runs Blood's own tests.
+* `python blood/build.py --check` rebuilds the engine and compares it with the committed file.
+
+Tests whose tools are missing are skipped, so read the summary: `-rs` lists them.
+
 ## Fixed regressions
 
 * Impossible boards no longer receive fabricated zero-probability shot recommendations.

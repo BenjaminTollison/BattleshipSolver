@@ -1,0 +1,144 @@
+namespace solver
+
+/// A set of board squares, one bit per square, held in a fixed number of 64-bit limbs.
+/// Blood has no integer wider than 64 bits; a 10x10 board needs 100 and a 26x26 board 676.
+pub trait Mask {
+    fn empty() -> Self
+    fn limbs() -> u64
+    fn limb(m: Self, i: u64) -> u64
+    fn add_square(mut m: Self, square: u64)
+    fn add_all(mut m: Self, other: Self)
+    fn overlaps(a: Self, b: Self) -> bool
+    /// The squares of `a` that aren't in `b`.
+    fn minus(a: Self, b: Self) -> Self
+    fn is_empty(m: Self) -> bool
+}
+
+/// Boards of up to 128 squares (11x11).
+@derive(Copy, Eq)
+pub struct Narrow {
+    lo: u64
+    hi: u64
+}
+
+impl Mask for Narrow {
+    @inline
+    fn empty() -> Narrow { Narrow { lo: 0, hi: 0 } }
+    @inline
+    fn limbs() -> u64 { 2 }
+    @inline
+    fn limb(m: Narrow, i: u64) -> u64 { if i == 0 { m.lo } else { m.hi } }
+    @inline
+    fn add_square(mut m: Narrow, square: u64) {
+        if square < 64 {
+            m.lo |= 1u64 << square
+        } else {
+            m.hi |= 1u64 << (square - 64)
+        }
+    }
+    @inline
+    fn add_all(mut m: Narrow, other: Narrow) {
+        m.lo |= other.lo
+        m.hi |= other.hi
+    }
+    @inline
+    fn overlaps(a: Narrow, b: Narrow) -> bool { ((a.lo & b.lo) | (a.hi & b.hi)) != 0 }
+    @inline
+    fn minus(a: Narrow, b: Narrow) -> Narrow { Narrow { lo: a.lo & ~b.lo, hi: a.hi & ~b.hi } }
+    @inline
+    fn is_empty(m: Narrow) -> bool { (m.lo | m.hi) == 0 }
+}
+
+/// Limbs for 676 squares (26x26), the largest board.
+const WIDE_LIMBS: u64 = 11
+
+/// Every larger board.
+@derive(Copy, Eq)
+pub struct Wide {
+    w: [u64; 11]
+}
+
+impl Mask for Wide {
+    fn empty() -> Wide { Wide { w: [0; 11] } }
+    @inline
+    fn limbs() -> u64 { WIDE_LIMBS }
+    @inline
+    fn limb(m: Wide, i: u64) -> u64 { m.w[i] }
+    @inline
+    fn add_square(mut m: Wide, square: u64) { m.w[square / 64] |= 1u64 << (square % 64) }
+    @inline
+    fn add_all(mut m: Wide, other: Wide) {
+        for i in 0..WIDE_LIMBS {
+            m.w[i] |= other.w[i]
+        }
+    }
+    @inline
+    fn overlaps(a: Wide, b: Wide) -> bool {
+        let seen: u64 = 0
+        for i in 0..WIDE_LIMBS {
+            seen |= a.w[i] & b.w[i]
+        }
+        seen != 0
+    }
+    @inline
+    fn minus(a: Wide, b: Wide) -> Wide {
+        let out = a
+        for i in 0..WIDE_LIMBS {
+            out.w[i] &= ~b.w[i]
+        }
+        out
+    }
+    @inline
+    fn is_empty(m: Wide) -> bool {
+        let seen: u64 = 0
+        for i in 0..WIDE_LIMBS {
+            seen |= m.w[i]
+        }
+        seen == 0
+    }
+}
+
+/// How many squares are in `m`.
+pub fn count_squares<M: Mask + Copy>(m: M) -> u64 {
+    let n: u64 = 0
+    for i in 0..Mask.limbs<M>() {
+        n += m.limb(i).popcount()
+    }
+    n
+}
+
+/// The lowest-numbered square in `m`; `m` must not be empty.
+pub fn first_square<M: Mask + Copy>(m: M) -> u64 {
+    for i in 0..Mask.limbs<M>() {
+        let w = m.limb(i)
+        if w != 0 {
+            return i * 64 + w.trailing_zeros()
+        }
+    }
+    assert false
+    0
+}
+
+/// Adds `by` to the tally of every square in `m`.
+@inline
+pub fn tally<M: Mask + Copy>(mut counts: Vec<u64>, m: M, by: u64) {
+    for i in 0..Mask.limbs<M>() {
+        let w = m.limb(i)
+        while w != 0 {
+            counts[i * 64 + w.trailing_zeros()] += by
+            w &= w - 1
+        }
+    }
+}
+
+/// `tally` for importance weights.
+@inline
+pub fn tally_weight<M: Mask + Copy>(mut counts: Vec<f64>, m: M, by: f64) {
+    for i in 0..Mask.limbs<M>() {
+        let w = m.limb(i)
+        while w != 0 {
+            counts[i * 64 + w.trailing_zeros()] += by
+            w &= w - 1
+        }
+    }
+}
