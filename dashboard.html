@@ -1570,8 +1570,8 @@ function heatRgb(stops, t) {
   return stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * (x - k)));
 }
 const rgbCss = c => `rgb(${c.join(",")})`;
-// Dark or light text, whichever contrasts more with the square's color.
-const INK_DARK = [0x17, 0x17, 0x15], INK_LIGHT = [0xf3, 0xf1, 0xec];
+// Black or white text, whichever contrasts more with the square's color (at least 4.5:1 on every heat color).
+const INK_DARK = [0, 0, 0], INK_LIGHT = [255, 255, 255];
 function luminance(c) {
   const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
