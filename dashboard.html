@@ -38,12 +38,15 @@
   --accent-hover: #c92f22;
   --accent-press: #a9291d;
 
-  /* Heat map: most likely (0) to least likely (4). heatColor() blends between them. */
-  --heat-0: #e56747;
-  --heat-1: #ea8064;
-  --heat-2: #ef9a82;
-  --heat-3: #f4b5a3;
-  --heat-4: #f6d1c4;
+  /* Heat map: red = most likely (0), white = middle (2), blue = least likely (4).
+     heatRgb() blends between them; 0% is the blue end. */
+  --heat-0: #d6402f;
+  --heat-1: #ef9a82;
+  --heat-2: #ffffff;
+  --heat-3: #9cc2e3;
+  --heat-4: #3f7fc2;
+  /* Sunk squares: kept off the blue-white-red scale so they never read as a heat value. */
+  --sunk-bg: var(--ink-primary);
 
   /* Outcome greens */
   --green-text: #1f8a4c;
@@ -84,11 +87,12 @@
     --line-btn: #45423c;
     --line-btn-hover: #57534b;
     --accent: #f0594b;
-    --heat-0: #ef7a5a;
-    --heat-1: #c45f46;
-    --heat-2: #924838;
-    --heat-3: #63342a;
-    --heat-4: #40261f;
+    --heat-0: #e5533f;
+    --heat-1: #e89a84;
+    --heat-2: #eeece7;
+    --heat-3: #8cb4da;
+    --heat-4: #3a73b5;
+    --sunk-bg: #6b675f;
     --green-text: #58c286;
     --green-icon: #58c286;
     --on-ink: #171715;
@@ -558,7 +562,7 @@ select {
   aspect-ratio: 1 / 1;
   border-radius: var(--r-sm);
   border: 1px solid transparent;
-  background: var(--heat-0);
+  background: var(--bg-surface); /* until the first analysis colors the square */
   color: var(--ink-primary);
   font-size: 11px;
   font-weight: 700;
@@ -603,16 +607,15 @@ select {
 }
 
 .cell.is-sunk {
-  background: var(--ink-primary) !important;
-  border-color: var(--ink-primary);
-  color: var(--on-ink);
+  background: var(--sunk-bg) !important;
+  border-color: var(--sunk-bg);
+  color: #ffffff;
 }
 
+/* The best shot keeps its heat color. A dark border with a light inner line shows on red, white and blue. */
 .cell.is-best {
-  background: var(--bg-surface) !important;
-  border: 2px solid var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(223, 56, 42, 0.14);
+  border: 2px solid var(--ink-primary);
+  box-shadow: inset 0 0 0 1px var(--bg-surface), 0 0 0 3px rgba(223, 56, 42, 0.14);
   z-index: 3;
 }
 
@@ -686,7 +689,8 @@ select {
   width: 44px;
   height: 10px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--heat-4), var(--heat-2), var(--heat-0));
+  border: 1px solid var(--line-btn);
+  background: linear-gradient(90deg, var(--heat-4), var(--heat-3), var(--heat-2), var(--heat-1), var(--heat-0));
 }
 
 .swatch-miss {
@@ -701,12 +705,12 @@ select {
 }
 
 .swatch-sunk {
-  background: var(--ink-primary);
+  background: var(--sunk-bg);
 }
 
 .swatch-best {
-  background: var(--bg-surface);
-  border: 2px solid var(--accent);
+  background: var(--heat-0);
+  border: 2px solid var(--ink-primary);
 }
 
 /* Recommended Next Shot Card */
@@ -1176,7 +1180,7 @@ select option, select optgroup { background: var(--bg-surface); color: var(--ink
   .toggle-row { min-height: 36px; }
   .cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .cell:hover { border-color: transparent; }
-  .cell.is-best:hover { border-color: var(--accent); }
+  .cell.is-best:hover { border-color: var(--ink-primary); }
 }
 </style>
 </head>
@@ -1556,16 +1560,26 @@ async function analyze() {
 const $ = id => document.getElementById(id);
 const DARK = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
 const isDark = () => !!(DARK && DARK.matches);
-// Strongest color = most likely. Blends between the five --heat colors of the current theme.
+// Blue (least likely, t=0) -> white -> red (most likely, t=1), from the five --heat colors of the current theme.
 function heatStops() {
   const css = getComputedStyle(document.documentElement);
   return [4, 3, 2, 1, 0].map(k => css.getPropertyValue("--heat-" + k).trim().match(/[0-9a-f]{2}/gi).map(h => parseInt(h, 16)));
 }
-function heatColor(stops, t) {
+function heatRgb(stops, t) {
   const x = Math.min(1, Math.max(0, t)) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(x));
-  return `rgb(${stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * (x - k))).join(",")})`;
+  return stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * (x - k)));
 }
-function inkOn(t) { return isDark() && t < 0.72 ? "#f3f1ec" : "#171715"; }
+const rgbCss = c => `rgb(${c.join(",")})`;
+// Black or white text, whichever contrasts more with the square's color (at least 4.5:1 on every heat color).
+const INK_DARK = [0, 0, 0], INK_LIGHT = [255, 255, 255];
+function luminance(c) {
+  const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function inkOn(c) {
+  const L = luminance(c), contrast = ink => { const l = luminance(ink); return (Math.max(L, l) + 0.05) / (Math.min(L, l) + 0.05); };
+  return rgbCss(contrast(INK_DARK) >= contrast(INK_LIGHT) ? INK_DARK : INK_LIGHT);
+}
 if (DARK && DARK.addEventListener) DARK.addEventListener("change", () => renderBoard());
 
 function renderBoard() {
@@ -1593,8 +1607,9 @@ function renderBoard() {
       if (st === 0 && probs) {
         const t = probs[i] / maxp, pct = Math.round(probs[i] * 100);
         label = `${pct}%`;
-        el.style.background = probs[i] > 0 ? heatColor(stops, t) : "var(--bg-surface)";
-        if (i !== best) el.style.color = probs[i] > 0 ? inkOn(t) : "var(--ink-muted)";
+        const fill = heatRgb(stops, t);
+        el.style.background = rgbCss(fill);
+        el.style.color = inkOn(fill);
         if (showPct) el.textContent = pct;
         if (par && (r + c) % par.modulus === par.cls) el.appendChild(div("cell-dot", ""));
         if (i === best) { el.classList.add("is-best"); el.insertAdjacentHTML("beforeend", RETICLE); label += ", best shot"; }
