@@ -2,7 +2,7 @@ New heat map colors: blue for the least likely squares, through white, to red fo
 
 - Squares with no chance of a ship are the deepest blue
 - The numbers on each square switch between black and white so they stay readable on every color
-- The best shot keeps its color and gets a dark outline, so it stands out on red, white or blue
+- The best shot keeps its color and gets a contrasting outline, so it stands out on red, white or blue
 - Sunk squares are grey in dark mode, so they don't look like white heat squares
 - Works in light and dark mode
 
