@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 402" width="760" height="402" role="img" font-family="-apple-system,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Seconds for 1,000,000 simulations and a recommended move. Empty board: Python 37.8 s, Blood 1.95 s; Midgame, hunting: Python 16.0 s, Blood 0.78 s; One open hit: Python 34.6 s, Blood 1.81 s; Two open hits: Python 31.0 s, Blood 1.48 s</title>
+<rect width="760" height="402" fill="#ffffff"/>
+<text x="16.0" y="28.0" fill="#191919" font-size="16" font-weight="600">Time for 1,000,000 simulations and the recommended move</text>
+<text x="16.0" y="48.0" fill="#666666" font-size="13" >Median, in seconds. Shorter is faster. Blood is only in the pre-release (beta).</text>
+<rect x="150" y="62" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="168.0" y="72.5" fill="#191919" font-size="13" >Python 3.14</text>
+<rect x="280" y="62" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="298.0" y="72.5" fill="#191919" font-size="13" >Blood (beta), WebAssembly</text>
+<line x1="150.0" x2="150.0" y1="92" y2="340" stroke="#e4e4e4"/>
+<text x="150.0" y="358.0" fill="#666666" font-size="12" text-anchor="middle">0</text>
+<line x1="285.0" x2="285.0" y1="92" y2="340" stroke="#e4e4e4"/>
+<text x="285.0" y="358.0" fill="#666666" font-size="12" text-anchor="middle">10</text>
+<line x1="420.0" x2="420.0" y1="92" y2="340" stroke="#e4e4e4"/>
+<text x="420.0" y="358.0" fill="#666666" font-size="12" text-anchor="middle">20</text>
+<line x1="555.0" x2="555.0" y1="92" y2="340" stroke="#e4e4e4"/>
+<text x="555.0" y="358.0" fill="#666666" font-size="12" text-anchor="middle">30</text>
+<line x1="690.0" x2="690.0" y1="92" y2="340" stroke="#e4e4e4"/>
+<text x="690.0" y="358.0" fill="#666666" font-size="12" text-anchor="middle">40</text>
+<text x="420.0" y="382.0" fill="#666666" font-size="12" text-anchor="middle">Seconds (linear scale)</text>
+<text x="138.0" y="127.0" fill="#191919" font-size="13" text-anchor="end">Empty board</text>
+<path d="M150 104.0h506.1a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-506.1z" fill="#257de0"/>
+<text x="667.1" y="117.5" fill="#191919" font-size="13" font-weight="600">37.8 s</text>
+<path d="M150 124.0h22.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-22.3z" fill="#f47230"/>
+<text x="183.3" y="137.5" fill="#191919" font-size="13" font-weight="600">1.95 s</text>
+<text x="138.0" y="189.0" fill="#191919" font-size="13" text-anchor="end">Midgame, hunting</text>
+<path d="M150 166.0h212.1a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-212.1z" fill="#257de0"/>
+<text x="373.1" y="179.5" fill="#191919" font-size="13" font-weight="600">16.0 s</text>
+<path d="M150 186.0h6.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-6.5z" fill="#f47230"/>
+<text x="167.5" y="199.5" fill="#191919" font-size="13" font-weight="600">0.78 s</text>
+<text x="138.0" y="251.0" fill="#191919" font-size="13" text-anchor="end">One open hit</text>
+<path d="M150 228.0h463.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-463.5z" fill="#257de0"/>
+<text x="624.5" y="241.5" fill="#191919" font-size="13" font-weight="600">34.6 s</text>
+<path d="M150 248.0h20.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-20.5z" fill="#f47230"/>
+<text x="181.5" y="261.5" fill="#191919" font-size="13" font-weight="600">1.81 s</text>
+<text x="138.0" y="313.0" fill="#191919" font-size="13" text-anchor="end">Two open hits</text>
+<path d="M150 290.0h414.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-414.0z" fill="#257de0"/>
+<text x="575.0" y="303.5" fill="#191919" font-size="13" font-weight="600">31.0 s</text>
+<path d="M150 310.0h16.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-16.0z" fill="#f47230"/>
+<text x="177.0" y="323.5" fill="#191919" font-size="13" font-weight="600">1.48 s</text>
+</svg>
